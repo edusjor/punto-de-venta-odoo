@@ -1,0 +1,10 @@
+.o_entrada_nombres {
+    width: 56rem;
+    max-width: 92vw;
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
+.o_entrada_nombres_lista {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}

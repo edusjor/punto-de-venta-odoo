@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de impresora USB</title>
+<style>
+    body { font-family: sans-serif; margin: 0 auto; max-width: 560px; padding: 16px; color: #1f2933; background: #fff; }
+    h1 { font-size: 22px; margin: 0 0 12px; }
+    button { display: block; width: 100%; padding: 18px; margin: 10px 0; font-size: 18px; border: 1px solid #52606d; border-radius: 8px; background: #f5f7fa; color: #1f2933; }
+    button.principal { background: #714b67; border-color: #714b67; color: #fff; }
+    button:disabled { opacity: .45; }
+    #estado { padding: 12px; border-radius: 8px; background: #f0f4f8; font-weight: 600; }
+    #estado.ok { background: #d9f2e3; }
+    #estado.error { background: #fbe0e0; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; background: #f5f7fa; padding: 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Prueba de impresora USB</h1>
+<div id="estado">Revisando el navegador...</div>
+<button id="conectar" class="principal" disabled>1. Conectar impresora</button>
+<button id="imprimir" disabled>2. Imprimir prueba</button>
+<button id="pin2" disabled>3. Abrir caja (pin 2)</button>
+<button id="pin5" disabled>4. Abrir caja (pin 5)</button>
+<pre id="registro"></pre>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+    let impresora = null;
+    let salida = null;
+
+    function registrar(texto) {
+        $("registro").textContent += texto + "\n";
+    }
+
+    function estado(texto, clase = "") {
+        $("estado").textContent = texto;
+        $("estado").className = clase;
+        registrar(texto);
+    }
+
+    function fallo(paso, error) {
+        estado(`${paso}: ${error.name} - ${error.message}`, "error");
+    }
+
+    function buscarSalida(dispositivo) {
+        const candidatos = [];
+        for (const interfaz of dispositivo.configuration.interfaces) {
+            for (const alterna of interfaz.alternates) {
+                const punto = alterna.endpoints.find((e) => e.direction === "out" && e.type === "bulk");
+                if (punto) {
+                    candidatos.push({ interfaz, alterna, punto });
+                }
+            }
+        }
+        // 7 es la clase USB de las impresoras.
+        return candidatos.find((c) => c.alterna.interfaceClass === 7) || candidatos[0];
+    }
+
+    async function conectar() {
+        try {
+            const dispositivo = await navigator.usb.requestDevice({ filters: [] });
+            registrar(`Dispositivo: ${dispositivo.manufacturerName || "?"} / ${dispositivo.productName || "?"} ` +
+                `(${dispositivo.vendorId.toString(16)}:${dispositivo.productId.toString(16)})`);
+            await dispositivo.open();
+            if (!dispositivo.configuration) {
+                await dispositivo.selectConfiguration(1);
+            }
+            const encontrada = buscarSalida(dispositivo);
+            if (!encontrada) {
+                throw new Error("El dispositivo no tiene una salida para imprimir");
+            }
+            await dispositivo.claimInterface(encontrada.interfaz.interfaceNumber);
+            if (encontrada.alterna.alternateSetting !== 0) {
+                await dispositivo.selectAlternateInterface(
+                    encontrada.interfaz.interfaceNumber, encontrada.alterna.alternateSetting
+                );
+            }
+            impresora = dispositivo;
+            salida = encontrada.punto.endpointNumber;
+            for (const id of ["imprimir", "pin2", "pin5"]) {
+                $(id).disabled = false;
+            }
+            estado("Impresora conectada. Siga con el paso 2.", "ok");
+        } catch (error) {
+            fallo("No se pudo conectar", error);
+        }
+    }
+
+    async function enviar(datos) {
+        const TROZO = 4096;
+        for (let i = 0; i < datos.length; i += TROZO) {
+            const resultado = await impresora.transferOut(salida, datos.slice(i, i + TROZO));
+            if (resultado.status !== "ok") {
+                throw new Error(`La impresora respondió ${resultado.status}`);
+            }
+        }
+    }
+
+    // Dibuja un recibo de muestra y lo convierte al formato de imagen ESC/POS (GS v 0),
+    // el mismo método que serviría para imprimir los recibos completos de Odoo.
+    function imagenDePrueba() {
+        const ancho = 512;
+        const alto = 150;
+        const lienzo = document.createElement("canvas");
+        lienzo.width = ancho;
+        lienzo.height = alto;
+        const c = lienzo.getContext("2d");
+        c.fillStyle = "#fff";
+        c.fillRect(0, 0, ancho, alto);
+        c.fillStyle = "#000";
+        c.font = "bold 32px sans-serif";
+        c.fillText("Imagen: ñ á é ₡1.000", 8, 45);
+        c.fillRect(8, 70, ancho - 16, 6);
+        c.font = "24px sans-serif";
+        c.fillText("El ancho debe llenar el recibo", 8, 120);
+        const pixeles = c.getImageData(0, 0, ancho, alto).data;
+        const porFila = ancho / 8;
+        const datos = new Uint8Array(8 + porFila * alto);
+        datos.set([0x1d, 0x76, 0x30, 0, porFila & 255, porFila >> 8, alto & 255, alto >> 8]);
+        for (let y = 0; y < alto; y++) {
+            for (let x = 0; x < ancho; x++) {
+                if (pixeles[(y * ancho + x) * 4] < 128) {
+                    datos[8 + y * porFila + (x >> 3)] |= 0x80 >> (x & 7);
+                }
+            }
+        }
+        return datos;
+    }
+
+    async function imprimir() {
+        try {
+            const inicio = new TextEncoder().encode("\x1b@Prueba de texto desde la tablet\n\n");
+            const final = new Uint8Array([0x0a, 0x0a, 0x0a, 0x0a, 0x1d, 0x56, 0x42, 0x00]);
+            await enviar(inicio);
+            await enviar(imagenDePrueba());
+            await enviar(final);
+            estado("Enviado. Revise que salieran el texto y la imagen, y que cortara.", "ok");
+        } catch (error) {
+            fallo("No se pudo imprimir", error);
+        }
+    }
+
+    async function abrirCaja(pin) {
+        try {
+            // ESC p m t1 t2: m 0 = pin 2, m 1 = pin 5.
+            await enviar(new Uint8Array([0x1b, 0x70, pin === 5 ? 1 : 0, 25, 250]));
+            estado(`Orden enviada por el pin ${pin}. Revise si se abrió la caja.`, "ok");
+        } catch (error) {
+            fallo("No se pudo abrir la caja", error);
+        }
+    }
+
+    $("conectar").addEventListener("click", conectar);
+    $("imprimir").addEventListener("click", imprimir);
+    $("pin2").addEventListener("click", () => abrirCaja(2));
+    $("pin5").addEventListener("click", () => abrirCaja(5));
+
+    if (navigator.usb) {
+        $("conectar").disabled = false;
+        estado("Este navegador permite USB directo. Toque el paso 1.", "ok");
+    } else {
+        estado("Este navegador no permite USB directo. Use Chrome actualizado y esta página con https.", "error");
+    }
+    registrar(navigator.userAgent);
+</script>
+</body>
+</html>

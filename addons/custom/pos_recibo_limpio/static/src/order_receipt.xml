@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_recibo_limpio.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('footer-powered-by')]" position="replace"/>
+        <!-- Calle, ciudad, provincia y código postal separados por comas, sin coma inicial -->
+        <xpath expr="//t[@t-if='company.street']/.." position="replace">
+            <div t-out="direccionEmpresa"/>
+        </xpath>
+    </t>
+</templates>

@@ -17,6 +17,8 @@ company = Company.search([("name", "=", name)], limit=1) or Company.create({
     "city": "San José",
 })
 admin.write({"company_ids": [(4, company.id)]})
+# Sin facturación por ahora: el ticket no lleva el QR de "¿Necesita factura?"
+company.point_of_sale_use_ticket_qr_code = False
 
 if not company.chart_template:
     env["account.chart.template"].try_loading("cr", company=company, install_demo=False)

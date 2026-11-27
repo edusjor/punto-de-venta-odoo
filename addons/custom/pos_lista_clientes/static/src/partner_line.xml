@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Pantallas grandes: nombre con sus datos debajo, en una sola celda -->
+    <t t-name="pos_lista_clientes.PartnerLine" t-inherit="point_of_sale.PartnerLine" t-inherit-mode="extension">
+        <xpath expr="//tr[hasclass('partner-line')]/td[1]" position="replace">
+            <td class="o_cliente_datos">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="o_cliente_inicial flex-shrink-0" t-esc="(props.partner.name or '?')[0].toUpperCase()"/>
+                    <div class="min-w-0">
+                        <div class="fw-bold text-truncate" t-esc="props.partner.name or ''"/>
+                        <div class="o_cliente_contacto text-muted text-truncate">
+                            <span t-if="props.partner.parent_name" class="company-field" t-esc="props.partner.parent_name"/>
+                            <span t-if="props.partner.phone" class="partner-line-email"><i class="fa fa-phone me-1"/><t t-esc="props.partner.phone"/></span>
+                            <span t-if="props.partner.email" class="partner-line-email"><i class="fa fa-envelope-o me-1"/><t t-esc="props.partner.email"/></span>
+                            <span t-if="props.partner.pos_contact_address" class="partner-line-adress"><i class="fa fa-map-marker me-1"/><t t-esc="props.partner.pos_contact_address"/></span>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </xpath>
+        <xpath expr="//tr[hasclass('partner-line')]/td[hasclass('partner-line-email')]" position="replace"/>
+        <xpath expr="//tr[hasclass('partner-line')]/td[.//div[hasclass('partner-line-adress')]]" position="replace"/>
+    </t>
+</templates>

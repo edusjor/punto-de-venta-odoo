@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_payment_abonos_list" model="ir.ui.view">
+        <field name="name">pos.payment.abonos.list</field>
+        <field name="model">pos.payment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="payment_date"/>
+                <field name="partner_id"/>
+                <field name="payment_method_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="cajero_id"/>
+                <field name="is_change" optional="hide"/>
+                <field name="pos_order_id" optional="hide"/>
+                <field name="session_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_payment_abonos_search" model="ir.ui.view">
+        <field name="name">pos.payment.abonos.search</field>
+        <field name="model">pos.payment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="payment_method_id"/>
+                <field name="session_id"/>
+                <filter name="filter_date" string="Fecha" date="payment_date"/>
+                <group>
+                    <filter name="group_method" string="Medio de pago" context="{'group_by': 'payment_method_id'}"/>
+                    <filter name="group_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_session" string="Sesión" context="{'group_by': 'session_id'}"/>
+                    <filter name="group_day" string="Día" context="{'group_by': 'payment_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_payment_abonos" model="ir.actions.act_window">
+        <field name="name">Abonos y depósitos de clientes</field>
+        <field name="res_model">pos.payment</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_pos_payment_abonos_list"/>
+        <field name="search_view_id" ref="view_pos_payment_abonos_search"/>
+        <field name="domain">[('es_abono', '=', True), ('payment_method_id.journal_id', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay abonos ni depósitos</p>
+            <p>Aquí queda cada dinero que un cliente entrega para su cuenta, con el medio de pago, el monto y el cajero.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_payment_abonos"
+        name="Abonos y depósitos de clientes"
+        parent="point_of_sale.menu_point_rep"
+        action="action_pos_payment_abonos"
+        groups="point_of_sale.group_pos_manager"
+        sequence="91"/>
+</odoo>

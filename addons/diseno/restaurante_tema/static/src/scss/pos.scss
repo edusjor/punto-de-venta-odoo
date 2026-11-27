@@ -1,0 +1,526 @@
+// Caja (punto de venta): barra superior azul noche, paneles como tarjetas
+// flotantes sobre gris claro y el azul de la marca en todo lo activo.
+
+$-noche: #0c1b2e;
+$-radio: 12px;
+$-radio-lg: 16px;
+$-sombra-1: 0 1px 2px rgba($tch-tinta, .06);
+$-sombra-2: 0 8px 24px rgba($tch-tinta, .10);
+$-tinte: rgba($tch-azul, .08);
+
+// Ícono de FontAwesome 4 (incluido en la caja) antes del texto de un botón
+@mixin -icono($codigo) {
+    &::before {
+        content: $codigo;
+        font-family: FontAwesome;
+        font-weight: normal;
+        margin-right: .45em;
+    }
+}
+
+.pos {
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    background-color: $tch-fondo;
+    color: $tch-tinta;
+
+    // ---------- Botones generales ----------
+    .btn {
+        font-weight: 600;
+        border-radius: 10px;
+    }
+    .btn-secondary,
+    .btn-light {
+        background-color: #ffffff;
+        border: 1px solid $tch-linea;
+        color: $tch-tinta;
+
+        &:hover {
+            background-color: $tch-fondo;
+            border-color: darken($tch-linea, 6%);
+        }
+    }
+    .btn-primary {
+        background-color: $tch-azul;
+        border-color: $tch-azul;
+
+        &:hover {
+            background-color: $tch-azul-oscuro;
+            border-color: $tch-azul-oscuro;
+        }
+    }
+
+    // ---------- Barra superior ----------
+    .pos-topheader {
+        background-color: $-noche !important;
+        border-bottom: 0 !important;
+        padding: 10px 16px !important;
+        color: #ffffff;
+
+        .btn-light {
+            background-color: transparent;
+            border-color: transparent;
+            color: rgba(#ffffff, .85);
+
+            &:hover {
+                background-color: rgba(#ffffff, .10);
+                color: #ffffff;
+            }
+        }
+        .badge.text-bg-info {
+            background-color: $tch-celeste !important;
+            color: #ffffff !important;
+            min-width: 30px;
+        }
+        .input-container {
+            background-color: #ffffff !important;
+            border: 0;
+            border-radius: 999px;
+            padding-left: 14px;
+
+            &:focus-within {
+                box-shadow: 0 0 0 3px rgba($tch-celeste, .45);
+            }
+        }
+        .cashier-name .avatar {
+            border-radius: 50% !important;
+            box-shadow: 0 0 0 2px rgba(#ffffff, .35);
+        }
+    }
+    // Mesas / Registrar / Órdenes: la activa, rellena en azul
+    .navbar-menu {
+        gap: 6px;
+
+        .btn {
+            border-radius: 12px !important;
+            padding-left: 1.1rem;
+            padding-right: 1.1rem;
+        }
+        .btn.active {
+            background-color: $tch-azul !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 16px rgba($tch-azul, .45);
+        }
+    }
+    .navbar-separator {
+        display: none;
+    }
+    // Logo de la empresa, a la izquierda
+    .pos-centerheader {
+        order: -1;
+        flex: 0 0 auto;
+        margin-right: 8px;
+    }
+    .pos-logo {
+        --navbar-logo: url("/logo.png");
+        min-width: 42px;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background-size: cover;
+        box-shadow: 0 0 0 2px rgba(#ffffff, .12);
+    }
+
+    // ---------- Pedido (panel izquierdo, como tarjeta) ----------
+    .leftpane {
+        margin: 12px 0 12px 12px;
+        border: 1px solid $tch-linea !important;
+        border-radius: $-radio-lg;
+        background-color: #ffffff !important;
+        box-shadow: $-sombra-2;
+        overflow: hidden;
+
+        // Encabezado "Pedido actual"
+        &::before {
+            content: "Pedido actual";
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            padding: 12px 16px 12px 46px;
+            background: $-noche url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/%3E%3C/svg%3E") no-repeat 16px center;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -.01em;
+        }
+    }
+    .order-container {
+        padding: 4px 0;
+    }
+    .leftpane .orderline {
+        margin: 0 8px;
+        border-bottom: 1px solid $tch-fondo;
+        border-radius: 10px;
+
+        .line-details {
+            align-items: center;
+        }
+        .product-name {
+            align-items: center;
+            font-weight: 600;
+        }
+        .qty {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            margin-right: 10px;
+            border-radius: 8px;
+            background-color: $tch-fondo;
+            color: $tch-tinta;
+        }
+        &.selected {
+            background-color: $-tinte !important;
+            border-bottom-color: transparent;
+
+            .qty {
+                background-color: $tch-azul;
+                color: #ffffff;
+            }
+        }
+    }
+    .order-summary {
+        border-top: 1px solid $tch-linea;
+        border-bottom: 0 !important;
+        padding: 10px 12px !important;
+
+        .tax-info {
+            padding: 0 6px;
+        }
+        > div:last-child {
+            padding: 10px 12px;
+            border-radius: $-radio;
+            background-color: $-tinte;
+        }
+        .total {
+            font-weight: 800;
+            letter-spacing: -.02em;
+            color: $tch-tinta;
+        }
+    }
+    .pads {
+        padding: 0 12px !important;
+    }
+    .control-buttons:not(.control-buttons-modal) {
+        justify-content: flex-start !important;
+
+        .more-btn {
+            margin-left: auto;
+        }
+    }
+    .control-buttons {
+        .btn {
+            border-radius: $-radio;
+            font-size: .9rem;
+            box-shadow: $-sombra-1;
+        }
+        .set-partner {
+            min-width: 52px;
+        }
+        [class*="o_colorlist_item_color_"] {
+            background-color: rgba($tch-celeste, .14) !important;
+            color: $tch-azul-oscuro !important;
+            border: 1px solid rgba($tch-celeste, .40) !important;
+        }
+    }
+
+    // Teclado numérico (caja, pago y PIN): teclas blancas con borde suave.
+    // Odoo pinta fondo y borde (también en ::after) con estas variables.
+    .numpad {
+        gap: 8px;
+        background: transparent;
+        overflow: visible !important;
+
+        .numpad-button {
+            --bg: #ffffff;
+            --hover-bg: #{$tch-fondo};
+            --border-color: transparent;
+            background-color: var(--bg) !important;
+            border: 1px solid $tch-linea !important;
+            border-radius: 10px !important;
+            box-shadow: $-sombra-1;
+            color: $tch-tinta;
+            font-weight: 600;
+            font-size: 1.35rem !important;
+            transition: background-color .1s ease, transform .05s ease;
+
+            &:hover {
+                background-color: var(--hover-bg) !important;
+            }
+            &:active {
+                transform: scale(.97);
+            }
+            &.active {
+                --bg: #{rgba($tch-azul, .12)};
+                --hover-bg: #{rgba($tch-azul, .16)};
+                border-color: rgba($tch-azul, .30) !important;
+                color: $tch-azul;
+            }
+            &.o_colorlist_item_numpad_color_1 {
+                --bg: #fdecec;
+                --hover-bg: #fbdcdc;
+                border-color: #f8caca !important;
+                color: #dc2626;
+            }
+            &.o_colorlist_item_numpad_color_10 {
+                --bg: #{rgba($tch-celeste, .14)};
+                --hover-bg: #{rgba($tch-celeste, .22)};
+                color: $tch-azul-oscuro;
+            }
+        }
+    }
+    // Nuevo y Pago
+    .actionpad {
+        padding-top: 4px;
+
+        .button {
+            min-height: 60px;
+            border-radius: 14px !important;
+        }
+        .button {
+            white-space: nowrap;
+        }
+        .button:not(.pay-order-button):not(.set-table):not(.new-tab) {
+            @include -icono("\f15b");
+            border-width: 1.5px;
+        }
+        .set-table {
+            @include -icono("\f009");
+        }
+        .new-tab {
+            @include -icono("\f02b");
+        }
+    }
+    .pay-order-button,
+    .validation-button {
+        font-size: 1.25rem !important;
+        font-weight: 700;
+        border-radius: 14px !important;
+        box-shadow: 0 10px 24px rgba($tch-azul, .35);
+
+        &.disabled,
+        &:disabled {
+            box-shadow: none;
+            opacity: .45;
+        }
+    }
+    .pay-order-button {
+        @include -icono("\f09d");
+    }
+
+    // ---------- Productos (panel derecho) ----------
+    .rightpane {
+        background-color: $tch-fondo !important;
+    }
+    // Píldoras del ancho de su texto (Odoo usa columnas fijas que lo cortan)
+    .category-list {
+        display: flex !important;
+        flex-wrap: wrap;
+        padding: 12px !important;
+        gap: 10px !important;
+
+        .category-button {
+            flex: 0 0 auto;
+            width: auto !important;
+            gap: 8px !important;
+        }
+        .line-clamp-3 {
+            width: auto !important;
+            white-space: nowrap;
+        }
+    }
+    .category-button {
+        min-height: 48px;
+        padding: 0 18px !important;
+        background-color: #ffffff !important;
+        color: $tch-tinta !important;
+        border: 1.5px solid $tch-linea !important;
+        border-radius: 999px !important;
+        font-weight: 700;
+        font-size: .9rem;
+        letter-spacing: .02em;
+        box-shadow: $-sombra-1;
+
+        &::before {
+            content: "";
+            flex: 0 0 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--tch-cat, #{$tch-celeste});
+        }
+        &.active,
+        &:active {
+            background-color: $tch-azul !important;
+            border-color: $tch-azul !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 16px rgba($tch-azul, .40);
+
+            &::before {
+                background-color: #ffffff;
+            }
+        }
+    }
+    .product-list:not(.category-list) {
+        gap: 12px !important;
+        padding: 0 12px 12px !important;
+    }
+    article.product {
+        min-height: 104px;
+        background-color: #ffffff;
+        border: 1.5px solid $tch-linea !important;
+        border-top: 4px solid var(--border-color, #{$tch-celeste}) !important;
+        border-radius: 14px !important;
+        box-shadow: $-sombra-1;
+        overflow: hidden;
+        transition: box-shadow .15s ease, transform .1s ease, border-color .15s ease;
+
+        .product-content {
+            border: 0 !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+        }
+        .product-name {
+            font-weight: 650;
+            font-size: .8rem;
+            letter-spacing: -.02em;
+            line-height: 1.2;
+            color: $tch-tinta;
+            overflow-wrap: anywhere;
+        }
+        .product-img img {
+            object-fit: contain;
+            padding: 8px;
+        }
+        &:hover {
+            box-shadow: $-sombra-2;
+            transform: translateY(-1px);
+        }
+        &:active {
+            transform: scale(.98);
+        }
+        // Ya está en el pedido: borde azul y cantidad en círculo
+        &:has(.product-cart-qty) {
+            border-color: rgba($tch-azul, .55) !important;
+            background-color: rgba($tch-azul, .03);
+        }
+        .product-cart-qty {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            padding: 0 6px !important;
+            background-color: $tch-azul !important;
+            border-radius: 999px !important;
+            font-size: .85rem !important;
+            box-shadow: 0 2px 6px rgba($tch-azul, .40);
+        }
+    }
+
+    // ---------- Pago ----------
+    .payment-screen {
+        .main-content {
+            background-color: $tch-fondo !important;
+        }
+        .left-content {
+            padding: 12px !important;
+        }
+        .paymentmethod {
+            background-color: #ffffff;
+            border: 1.5px solid $tch-linea;
+            border-radius: 14px;
+            box-shadow: $-sombra-1;
+            font-weight: 600;
+
+            &:hover {
+                border-color: $tch-azul;
+                background-color: rgba($tch-azul, .04);
+            }
+        }
+        .paymentlines-container .total {
+            color: $tch-tinta !important;
+            letter-spacing: -.03em;
+        }
+    }
+
+    // ---------- Mesas ----------
+    .floor-screen {
+        .floor-map {
+            background-color: $tch-fondo;
+            background-image: radial-gradient(rgba($tch-tinta, .07) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        .floor-table {
+            border-radius: 18px !important;
+            box-shadow: $-sombra-2;
+            background-color: #ffffff;
+            font-weight: 700;
+        }
+        .button-floor.active {
+            background-color: $tch-azul !important;
+            border-color: $tch-azul !important;
+            color: #ffffff !important;
+        }
+    }
+
+    // ---------- Bloqueo y entrada del empleado ----------
+    .login-overlay {
+        background: linear-gradient(140deg, $-noche 0%, $tch-azul-oscuro 45%, $tch-celeste 100%) !important;
+
+        .screen-login-timer {
+            color: #ffffff;
+        }
+        .screen-login-logo img {
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba($tch-tinta, .25);
+        }
+        .open-register-btn {
+            background-color: #ffffff;
+            border: 0;
+            border-radius: 24px !important;
+            box-shadow: 0 24px 60px rgba($tch-tinta, .25);
+            color: $tch-tinta;
+
+            .fa,
+            i {
+                color: $tch-azul;
+            }
+        }
+        .select-logout {
+            background-color: rgba(#ffffff, .16);
+            border: 1px solid rgba(#ffffff, .35);
+            color: #ffffff;
+            backdrop-filter: blur(6px);
+        }
+    }
+    .o_entrada_empleado {
+        border: 1.5px solid $tch-linea !important;
+        border-radius: 14px !important;
+        transition: box-shadow .15s ease, border-color .15s ease;
+
+        &:hover {
+            border-color: $tch-azul !important;
+            box-shadow: $-sombra-2;
+        }
+    }
+}
+
+// Color de cada categoría como punto en su píldora
+@for $i from 2 through length($o-colors) {
+    .pos .category-button.o_colorlist_item_color_#{$i - 1} {
+        --tch-cat: #{nth($o-colors, $i)};
+    }
+}
+
+// Ventanas (PIN, confirmaciones)
+.pos .modal-content,
+.o_dialog .modal-content {
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba($tch-tinta, .25);
+
+    .modal-title {
+        font-weight: 700;
+    }
+}

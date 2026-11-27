@@ -1,8 +1,12 @@
 # Ejecutar con: odoo shell -d <base> --no-http < configure-db.py
-# Ajusta la compañía (The Club House) a Costa Rica / CRC y la zona
+# Variables de entorno (opcionales): COMPANY_NAME (por defecto The Club House)
+# y COMPANY_CITY (por defecto San José).
+# Ajusta la compañía a Costa Rica / CRC y la zona
 # horaria de todos los usuarios internos. Si el PdV está instalado, los
 # usuarios (actuales y nuevos) entran directo al tablero de Punto de venta
 # y sin el chat de bienvenida de OdooBot.
+import os
+
 crc = env.ref("base.CRC")
 crc.active = True
 company = env.company
@@ -10,9 +14,9 @@ if company.currency_id != crc:
     # Solo es posible mientras no haya asientos contables
     company.currency_id = crc
 company.write({
-    "name": "The Club House",
+    "name": os.environ.get("COMPANY_NAME") or "The Club House",
     "country_id": env.ref("base.cr").id,
-    "city": "San José",
+    "city": os.environ.get("COMPANY_CITY") or "San José",
 })
 users = env["res.users"].search([("share", "=", False)])
 users.write({"tz": "America/Costa_Rica"})

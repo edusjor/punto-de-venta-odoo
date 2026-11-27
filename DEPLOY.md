@@ -8,7 +8,7 @@ Guía paso a paso para poner en producción Odoo 19 Community (POS de restaurant
 | Elemento | Detalle |
 |---|---|
 | Base de datos | `odoo_pos`: compañías **The Club House** (logo, 41 productos, IVA 13 % incluido) y **Barra Brava Yoses** (sin productos). Costa Rica, CRC, `es_419` |
-| Módulos | Punto de venta, Restaurante (mesas), Empleados con PIN (`pos_hr`), `restaurante_login` (login simplificado), `l10n_cr`. `pos_comanda_navegador` (comandas por el navegador) **no** está en el respaldo: ver "Instalar un módulo nuevo" |
+| Módulos | Punto de venta, Restaurante (mesas), Empleados con PIN (`pos_hr`), `restaurante_login` (login simplificado), `l10n_cr`. `pos_comanda_navegador`, `pos_mesa_nombre`, `pos_motivo_anulacion`, `pos_permisos_cajero`, `pos_sin_cocina`, `pos_entrada_por_nombre`, `pos_abonos`, `pos_lista_clientes`, `pos_datos_pago` y `pos_caja_local` **no** están en el respaldo inicial (los cuatro primeros, ya instalados en el VPS el 2026-10-29): ver "Instalar un módulo nuevo" |
 | Usuarios | `soporte@cam360cr.com` (administrador total de ambas compañías, con PIN de PdV) y `clubhouse` (cuenta de las tablets de The Club House: Punto de venta / Usuario, sin empleado) |
 | Punto de venta | Caja **The Club House** con inicio de sesión por empleado: Soporte en *Permisos avanzados*; Mesero1 y Mesero2 (empleados con PIN, sin usuario) |
 | Sin datos | Sin pedidos ni clientes. Barra Brava Yoses sin caja ni empleados |
@@ -160,6 +160,9 @@ cd /opt/odoo-restaurant
 ./scripts/prod.sh exec odoo odoo -c /tmp/odoo.conf -d odoo_pos -i pos_comanda_navegador --stop-after-init --no-http
 ./scripts/prod.sh restart odoo
 ```
+
+Para **actualizar** un módulo ya instalado (código nuevo copiado), lo mismo con `-u <módulo>` en vez
+de `-i`. Las cajas abiertas deben recargarse (F5).
 
 Luego, en el panel: **Punto de venta → Configuración → Ajustes** → caja → **Impresora de pedidos**
 → nueva impresora de tipo **"Imprimir por el navegador"** con sus categorías. Las cajas abiertas

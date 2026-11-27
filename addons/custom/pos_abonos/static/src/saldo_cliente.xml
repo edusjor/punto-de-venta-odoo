@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_abonos.SaldoClientePopup">
+        <Dialog title="props.partner.name" size="'lg'">
+            <div class="saldo-cliente-total fs-1 fw-bold text-center mb-3" t-esc="textoSaldo"/>
+            <table t-if="props.movimientos.length" class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Movimiento</th>
+                        <th>Medio de pago</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="props.movimientos" t-as="movimiento" t-key="movimiento.id">
+                        <td class="text-nowrap" t-esc="movimiento.fecha"/>
+                        <td t-esc="movimiento.tipo"/>
+                        <td t-esc="movimiento.medio"/>
+                        <td class="text-end text-nowrap" t-esc="formatoMonto(movimiento.monto)"/>
+                    </tr>
+                </tbody>
+            </table>
+            <p t-else="" class="text-center text-muted mb-0">Todavía no tiene movimientos en la caja.</p>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="props.close">Cerrar</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="pos_abonos.SaldoClienteLinea">
+        <div t-if="state.saldo !== null" class="saldo-cliente-linea border rounded-3 bg-view px-3 py-2 fs-4">
+            <div>Saldo actual: <strong t-esc="textoActual"/></div>
+            <div>Con este cobro: <strong t-esc="textoDespues"/></div>
+        </div>
+    </t>
+
+    <t t-name="pos_abonos.PaymentScreenPaymentLines" t-inherit="point_of_sale.PaymentScreenPaymentLines" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='props.paymentLines']" position="inside">
+            <SaldoClienteLinea t-if="line.payment_method_id?.type === 'pay_later' and !line.pos_order_id.es_abono and line.pos_order_id.getPartner()"
+                partnerId="line.pos_order_id.getPartner().id"
+                amount="line.getAmount()"/>
+        </xpath>
+    </t>
+</templates>

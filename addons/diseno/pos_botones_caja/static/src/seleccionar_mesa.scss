@@ -1,0 +1,48 @@
+// Cuadrícula de mesas para elegir con el dedo
+.o_seleccionar_mesa_piso {
+    margin-bottom: .5rem;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: $o-gray-600;
+}
+.o_seleccionar_mesa_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+}
+.o_seleccionar_mesa_btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 96px;
+    background-color: #ffffff;
+    border: 1.5px solid $o-gray-300;
+    border-radius: 14px;
+
+    .o_mesa_nombre {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+    }
+    .o_mesa_estado {
+        font-size: .75rem;
+        font-weight: 600;
+        color: #16a34a;
+    }
+    &.o_ocupada {
+        background-color: #fff7ed;
+        border-color: #fdba74;
+
+        .o_mesa_estado {
+            color: #c2410c;
+        }
+    }
+    &:hover {
+        border-color: $o-brand-primary;
+    }
+}

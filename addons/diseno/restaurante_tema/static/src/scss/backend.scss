@@ -1,0 +1,94 @@
+// Panel de administración: superficies blancas sobre fondo gris claro, bordes
+// suaves y el azul de la marca solo en lo activo.
+
+$-sombra-1: 0 1px 2px rgba($tch-tinta, .05);
+$-sombra-2: 0 8px 24px rgba($tch-tinta, .08);
+
+.o_web_client {
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+
+    .btn {
+        font-weight: 600;
+    }
+
+    // Barra superior
+    .o_main_navbar {
+        box-shadow: $-sombra-1;
+
+        .o_menu_brand {
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+        .o_menu_sections .dropdown-toggle,
+        .o_menu_sections > .o_nav_entry {
+            font-weight: 500;
+        }
+        .o_navbar_apps_menu .dropdown-toggle {
+            color: $tch-azul;
+        }
+    }
+
+    // Barra de acciones y buscador
+    .o_control_panel {
+        background-color: #ffffff;
+        border-bottom: 1px solid $tch-linea;
+
+        .o_breadcrumb .active,
+        .o_last_breadcrumb_item {
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+    }
+    .o_searchview {
+        border-radius: 10px;
+        border-color: $tch-linea;
+    }
+
+    // Listas
+    .o_list_renderer .o_list_table {
+        thead th {
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: $tch-tinta-suave;
+        }
+        .o_data_row:hover > td {
+            background-color: rgba($tch-azul, .04);
+        }
+    }
+
+    // Tarjetas (kanban)
+    .o_kanban_renderer {
+        .o_kanban_record:not(.o_kanban_ghost) {
+            border: 1px solid $tch-linea;
+            border-radius: 12px;
+            box-shadow: $-sombra-1;
+            transition: box-shadow .15s ease, transform .15s ease;
+
+            &:hover {
+                box-shadow: $-sombra-2;
+                transform: translateY(-1px);
+            }
+        }
+    }
+
+    // Formularios
+    .o_form_view .o_form_sheet_bg .o_form_sheet {
+        border: 1px solid $tch-linea;
+        border-radius: 14px;
+        box-shadow: $-sombra-1;
+    }
+
+    // Etiquetas de estado
+    .badge {
+        font-weight: 600;
+        border-radius: 999px;
+    }
+}
+
+// Tablero de Punto de venta (tarjetas de cada caja)
+.o_pos_kanban .o_kanban_record {
+    border-top: 3px solid $tch-celeste !important;
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_botones_caja.SeleccionarMesaPopup">
+        <Dialog title="'Elegir mesa'" footer="false" size="'lg'">
+            <t t-set="listaPisos" t-value="pisos"/>
+            <div t-foreach="listaPisos" t-as="piso" t-key="piso.floor.id" class="o_seleccionar_mesa mb-3">
+                <div t-if="listaPisos.length gt 1" class="o_seleccionar_mesa_piso" t-esc="piso.floor.name"/>
+                <div class="o_seleccionar_mesa_grid">
+                    <button t-foreach="piso.mesas" t-as="mesa" t-key="mesa.id"
+                        class="o_seleccionar_mesa_btn btn"
+                        t-att-class="{'o_ocupada': ocupada(mesa)}"
+                        t-on-click="() => this.elegir(mesa)">
+                        <span class="o_mesa_nombre" t-esc="mesa.getName()"/>
+                        <span class="o_mesa_estado" t-esc="ocupada(mesa) ? 'Ocupada' : 'Libre'"/>
+                    </button>
+                </div>
+            </div>
+            <p t-if="!listaPisos.length" class="text-muted">No hay mesas registradas en esta caja.</p>
+        </Dialog>
+    </t>
+</templates>

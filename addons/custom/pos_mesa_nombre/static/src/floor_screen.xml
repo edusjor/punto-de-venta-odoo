@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_mesa_nombre.FloorScreen" t-inherit="pos_restaurant.FloorScreen" t-inherit-mode="extension">
+        <xpath expr="//t[@t-esc='firstSelectedTable.table_number']" position="attributes">
+            <attribute name="t-esc">firstSelectedTable.getName()</attribute>
+        </xpath>
+        <xpath expr="//div[@t-esc='table.table_number']" position="attributes">
+            <attribute name="t-esc">table.getName()</attribute>
+            <attribute name="class" add="o_mesa_nombre text-center lh-1" separator=" "/>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,7 @@
+# Copia temporal para el REDISEÑO (no es producción). Uso: ./scripts/diseno.sh up -d
+# Proyecto Docker aparte (odoo-diseno, puerto 8170) con su propia base y volúmenes;
+# agrega addons/diseno/ al addons_path. No afecta el Odoo local ni el VPS.
+services:
+  odoo:
+    volumes:
+      - ./config/odoo.diseno.conf:/etc/odoo/odoo.conf:ro

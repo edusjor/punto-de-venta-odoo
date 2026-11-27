@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_motivo_anulacion.MotivoPopup">
+        <Dialog size="'lg'" title="props.title">
+            <div class="o_motivo_opciones d-grid gap-2 mb-3">
+                <button t-foreach="props.options" t-as="option" t-key="option" type="button"
+                        class="o_motivo_opcion btn btn-lg text-start"
+                        t-att-class="state.option === option ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-on-click="() => this.toggleOption(option)">
+                    <i t-attf-class="fa fa-fw me-2 {{ state.option === option ? 'fa-check-circle' : 'fa-circle-o' }}"/>
+                    <t t-esc="option"/>
+                </button>
+            </div>
+            <label class="form-label text-muted">
+                <t t-if="state.option">Nota (opcional)</t>
+                <t t-else="">Otro motivo (obligatorio si no elige una opción)</t>
+            </label>
+            <textarea rows="2" class="form-control form-control-lg" t-ref="note"
+                      t-model="state.note" t-att-placeholder="props.placeholder"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg lh-lg" t-att-disabled="!canApply" t-on-click="confirm">Aplicar</button>
+                <button class="btn btn-secondary btn-lg lh-lg" t-on-click="() => this.props.close()">Descartar</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

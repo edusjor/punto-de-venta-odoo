@@ -1,0 +1,10 @@
+{
+    "impresora":  "",
+    "pin":  2,
+    "odoo_url":  "https://pos.loshinchassportbar.com/pos/ui?config_id=1",
+    "origenes":  [
+                     "https://pos.loshinchassportbar.com",
+                     "http://127.0.0.1:8069",
+                     "http://localhost:8069"
+                 ]
+}

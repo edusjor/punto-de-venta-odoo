@@ -1,0 +1,39 @@
+// Colores de marca de The Club House. Se cargan ANTES de las variables de Odoo
+// (que usan !default), así que reemplazan el morado en todo el sistema.
+
+$tch-azul: #0b78b5;          // acciones: botones, enlaces, activo (texto blanco legible)
+$tch-azul-oscuro: #08608f;
+$tch-celeste: #24aae1;       // color del logo
+$tch-crema: #fbefe3;         // acento cálido del logo
+$tch-tinta: #0f172a;         // texto principal
+$tch-tinta-suave: #475569;   // texto secundario
+$tch-linea: #e2e8f0;         // bordes
+$tch-fondo: #f4f6f9;         // fondo de la aplicación
+
+$o-community-color: $tch-azul;
+$o-enterprise-color: $tch-azul;
+$o-enterprise-action-color: $tch-azul;
+$o-brand-odoo: $tch-azul;
+$o-brand-primary: $tch-azul;
+
+$o-system-fonts: ("Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji");
+
+$o-border-radius: 8px;
+$o-border-radius-sm: 6px;
+$o-border-radius-lg: 12px;
+
+// Barra superior del panel: blanca, con el azul solo en lo activo
+$o-navbar-height: 52px;
+$o-navbar-background: #ffffff;
+$o-navbar-border-bottom: 1px solid $tch-linea;
+$o-navbar-entry-color: $tch-tinta-suave;
+$o-navbar-entry-color--hover: $tch-tinta;
+$o-navbar-entry-bg--hover: rgba($tch-azul, .07);
+$o-navbar-entry-color--active: $tch-azul;
+$o-navbar-entry-bg--active: rgba($tch-azul, .10);
+$o-navbar-entry-border-radius: 8px;
+$o-navbar-brand-color: $tch-tinta;
+$o-navbar-badge-bg: $tch-celeste;
+$o-navbar-badge-color: #ffffff;
+
+$o-webclient-background-color: $tch-fondo;

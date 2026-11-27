@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_payment_method_view_form_datos_pago" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.datos.pago</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <group name="Payment methods" position="after">
+                <group name="datos_pago" string="Datos para dictar al cliente" invisible="type != 'bank'">
+                    <group>
+                        <field name="datos_pago_numero" placeholder="p. ej. 8888-8888 o CR05 0000 0000 0000 0000 00"/>
+                        <field name="datos_pago_titular" placeholder="Opcional"/>
+                    </group>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

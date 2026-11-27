@@ -50,7 +50,7 @@ comparten.
 2. **Nombre** del empleado. Lo demás (correo, teléfono, puesto) es opcional.
 3. Pestaña **Ajustes**:
    - **Usuario**: déjelo **vacío** (salvo el caso del encargado con usuario, sección 6).
-   - **Código NIP**: el PIN, por ejemplo 4 números. **Distinto para cada persona.**
+   - **Código NIP**: el PIN, por ejemplo 4 números. Se recomienda uno distinto para cada persona: quien conozca el PIN de otro puede elegir su nombre y entrar como él.
 4. Guardar (ícono de nube arriba).
 5. Darle acceso a la caja (sección 4). **Sin ese paso no aparece en la caja.**
 
@@ -62,8 +62,8 @@ comparten.
 | Lista | Para | Qué puede hacer |
 |---|---|---|
 | **Permisos mínimos** | Meseros | Mesas, pedidos, enviar a cocina, cobrar. **No**: abrir ni cerrar caja, descuentos, cambiar precios, devoluciones, fiado, editar clientes, mover efectivo |
-| **Permisos básicos** | Cajeros | Lo anterior + descuentos, devoluciones, fiado, clientes y **abrir** la caja. **No puede cerrarla** |
-| **Permisos avanzados** | Encargados, Soporte | Todo, incluido **cerrar** la caja y mover efectivo |
+| **Permisos básicos** | Cajeros | Lo anterior + descuentos, devoluciones, fiado, clientes, entradas/salidas de efectivo, **abrir y cerrar** la caja. **No puede**: editar el plano de mesas, crear o editar productos, modificar pagos ya hechos, ni quitar productos o hacer devoluciones sin escribir el motivo |
+| **Permisos avanzados** | Encargados, Soporte | Todo; además no tienen que escribir motivo al quitar productos ni al devolver |
 
 Guardar al terminar.
 
@@ -117,7 +117,52 @@ para soporte.
 2. **Meseros**: toman una tablet, eligen su nombre y escriben su PIN. Varias tablets pueden usar la
    misma caja abierta al mismo tiempo.
 3. **Cambio de persona**: tocar el nombre del empleado actual (arriba) y elegir otro con su PIN.
-4. **Cerrar la caja** (solo **Permisos avanzados**): **Cerrar caja**, contar el efectivo y confirmar.
+4. **Cerrar la caja** (cajero o encargado): ☰ → **Cerrar caja registradora**, contar el efectivo y confirmar.
+
+**Cambios de configuración de la caja** (métodos de pago, impresoras, categorías): Odoo exige que la
+caja esté **cerrada**. Hacerlos antes de abrir el turno o después de cerrarlo.
+
+### En la caja: mesas, fiado y productos anulados
+
+- **Pedido de una mesa**: tocar la mesa y agregar productos. Se guarda solo; no hay que confirmar.
+  The Club House no envía a cocina: el mesero avisa al cocinero. La mesa queda abierta hasta cobrar.
+  Al cobrar no pregunta si se envía a preparación (solo lo pregunta en cajas con impresora de cocina).
+- **Nombre de las mesas**: entrando con `soporte` (no con `clubhouse`), **Mesas → ☰ → Editar mapa**
+  → tocar la mesa → renombrar. Un número cambia el número; un texto ("Barra 2", "VIP"), el nombre.
+- **Fiado (paga después)**: en **Pago** elegir **Cuenta de cliente** y el cliente. Solo cajeros y
+  encargados (los meseros no lo ven). La deuda queda a nombre del cliente.
+- **Abono de un cliente** (cajeros y encargados): en la caja, **☰ → Abono o depósito de cliente** → elegir el
+  cliente (muestra cuánto debe) → escribir el monto → **Continuar** → cobrar con **Efectivo** (u otro)
+  → **Validar**. El efectivo entra en el cierre de la caja y la deuda baja. Al cerrar la caja, el
+  abono se aplica a sus facturas o fiados pendientes. Revisión: **Punto de venta → Órdenes →
+  Órdenes** → filtro **Abonos de clientes**. No registre abonos en *Facturación → Pagar*: ese pago
+  no entra en la caja.
+- **Cuánto debe o tiene a favor un cliente** (cajeros y encargados): en la caja, **☰ → Saldo de
+  cliente** → elegir el cliente. Muestra el saldo al momento y sus últimos movimientos con el medio de
+  pago. Los pagos registrados fuera de la caja cambian el saldo, pero no salen en esa lista.
+- **Dejar dinero a favor**: **☰ → Abono o depósito de cliente**, igual que un abono. Si el monto pasa
+  de la deuda, el resto queda a favor. Se cobra con el medio real (Efectivo, SINPE, Transferencia o
+  Tarjeta); **Cuenta de cliente** no se permite ahí. Cada depósito queda en **Punto de venta → Reportes
+  → Abonos y depósitos de clientes** con fecha, cliente, medio de pago, monto y cajero. El saldo es por
+  restaurante.
+- **Gastar el saldo a favor**: en **Pago** elegir el cliente y **Cuenta de cliente**. La pantalla
+  muestra el saldo actual y cómo queda con ese cobro. Si no alcanza, cobrar con Cuenta de cliente solo
+  lo que tiene a favor y el resto con otro medio; lo que pase del saldo queda como deuda.
+- **SINPE Móvil y Transferencia**: al elegirlos en **Pago** aparecen el número o cuenta y el nombre
+  para dictárselos al cliente. Se configuran en **Punto de venta → Configuración → Métodos de pago** →
+  método → *Datos para dictar al cliente*. Si se dejan vacíos, no se muestra nada. Se pueden cambiar
+  con la caja abierta; la caja los toma al recargar (F5).
+- **Quitar o reducir un producto**: meseros y cajeros deben dar el **motivo** en la ventana que
+  aparece: tocar una opción rápida (*El cliente no quiso el plato*, *Equivocación del cajero*,
+  *Cambio de opinión*) o, si ninguna aplica, escribirlo en la nota (entonces es obligatoria). Si
+  cierran la ventana, no se quita nada. El pedido muestra la nota "ANULADO … : motivo (nombre)".
+  Los encargados no escriben motivo. Revisión: **Punto de venta → Reportes → Anulaciones y
+  devoluciones**.
+- **Devolución** (devolver dinero de un pedido **ya pagado**; solo cajeros y encargados): **Órdenes**
+  → filtro **Pagado** → elegir el pedido → tocar el producto → cantidad con el teclado →
+  **Reembolso**. El cajero escribe el **motivo** (si cierra la ventana, no se devuelve nada) → **Pago**
+  → elegir cómo se devuelve el dinero (Efectivo sale de la caja). Queda en el mismo reporte, con tipo
+  *Devolución*, cuando se termina el pago.
 
 ## 8. Tareas frecuentes
 
@@ -138,7 +183,8 @@ para soporte.
   `clubhouse` podría averiguar los PIN. El PIN de un encargado nunca debe ser igual a ninguna
   contraseña.
 - Bloqueo de pantalla en las tablets.
-- Descuentos y devoluciones quedan registrados con el nombre del empleado: revíselos en
+- Descuentos y devoluciones quedan registrados con el nombre del empleado (las devoluciones de
+  cajeros, también con su motivo): revíselos en
   **Punto de venta → Reportes**.
 
 ## 10. Errores comunes
@@ -147,6 +193,6 @@ para soporte.
 |---|---|
 | El empleado no aparece en la caja | No está en ninguna lista de la caja, es de otra empresa, o la caja no se recargó tras guardar |
 | Aparecen empleados que no deberían | *Permisos básicos* está vacía (sección 4) |
-| El mesero no puede abrir o cerrar la caja | Es lo esperado: abrir = básico o avanzado; cerrar = solo avanzado |
+| El mesero no puede abrir o cerrar la caja | Es lo esperado: abrir y cerrar = básico o avanzado |
 | Creé un usuario para un mesero | No hacía falta. Vacíe el campo **Usuario** del empleado, guarde, y **archive** el usuario. **No elimine el empleado** |
 | "Restablecer contraseña" no llega | El usuario no tiene correo real o falta configurar el correo saliente |

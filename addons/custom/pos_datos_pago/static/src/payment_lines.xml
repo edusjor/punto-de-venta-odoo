@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_datos_pago.PaymentScreenPaymentLines" t-inherit="point_of_sale.PaymentScreenPaymentLines" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='props.paymentLines']" position="inside">
+            <div t-if="line.payment_method_id?.datos_pago_numero or line.payment_method_id?.datos_pago_titular"
+                class="datos-pago border rounded-3 bg-view px-3 py-2">
+                <div t-if="line.payment_method_id.datos_pago_numero" class="fs-2 fw-bold text-break user-select-all">
+                    <t t-esc="line.payment_method_id.datos_pago_numero"/>
+                </div>
+                <div t-if="line.payment_method_id.datos_pago_titular" class="fs-4">
+                    A nombre de <strong t-esc="line.payment_method_id.datos_pago_titular"/>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,58 @@
+// La ventana toma el alto de la lista (Odoo la estira a toda la pantalla)
+.modal-content:has(.partner-list) {
+    height: auto !important;
+    max-height: 85vh;
+}
+
+.partner-list {
+    table {
+        margin-bottom: 0;
+    }
+
+    tr.partner-line {
+        border-width: 0 0 $border-width 0;
+
+        td {
+            border: 0;
+            padding: map-get($spacers, 2) map-get($spacers, 3);
+            vertical-align: middle;
+        }
+    }
+
+    .o_cliente_datos {
+        width: 100%;
+        max-width: 0; // deja que text-truncate recorte en la tabla
+    }
+
+    .o_cliente_inicial {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        background-color: $o-component-active-bg;
+        color: $o-action;
+        font-weight: $font-weight-bold;
+    }
+
+    .o_cliente_contacto {
+        font-size: $font-size-sm;
+
+        > span + span::before {
+            content: "·";
+            margin: 0 map-get($spacers, 2);
+        }
+    }
+
+    .edit-partner-button-cell {
+        width: 1%;
+        white-space: nowrap;
+
+        .btn {
+            border-color: transparent !important;
+            background-color: transparent;
+            color: $text-muted;
+        }
+    }
+}

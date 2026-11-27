@@ -1,0 +1,43 @@
+// Pantalla de inicio de sesión: fondo con los colores del logo y tarjeta flotante.
+
+body:has(.oe_login_form) {
+    min-height: 100vh;
+    background: linear-gradient(140deg, $tch-azul-oscuro 0%, $tch-azul 45%, $tch-celeste 100%) fixed;
+    -webkit-font-smoothing: antialiased;
+
+    main {
+        background: transparent;
+    }
+
+    .o_database_list {
+        border: 0;
+        border-radius: 20px;
+        overflow: hidden;
+        background-color: #ffffff !important;
+        box-shadow: 0 24px 60px rgba($tch-tinta, .25);
+
+        .card-body {
+            border-radius: inherit;
+            background-color: #ffffff;
+            padding: 2rem 2rem 1.75rem;
+        }
+    }
+
+    .oe_login_form {
+        .form-label {
+            font-weight: 600;
+            color: $tch-tinta;
+        }
+        .form-control {
+            border-radius: 10px;
+            padding-top: .6rem;
+            padding-bottom: .6rem;
+        }
+        .btn-primary {
+            border-radius: 10px;
+            padding-top: .65rem;
+            padding-bottom: .65rem;
+            font-weight: 700;
+        }
+    }
+}

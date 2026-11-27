@@ -1,0 +1,5 @@
+// Los nombres largos se ajustan dentro de la mesa en lugar de desbordarla
+.o_mesa_nombre {
+    max-width: 95%;
+    overflow-wrap: anywhere;
+}

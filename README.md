@@ -153,13 +153,15 @@ Se configuran por caja en **Punto de venta → Configuración → Ajustes**, sec
 | Descuentos, cambio de precio, devoluciones, borrar pedidos | ❌ | ✅ | ✅ |
 | Cobrar a "Cuenta de cliente" (fiado); crear/editar clientes | ❌ | ✅ | ✅ |
 | **Abrir la caja** (inicio de turno, efectivo inicial) | ❌ | ✅ | ✅ |
-| Entradas y salidas de efectivo | ❌ | ❌ | ✅ |
-| **Cerrar la caja** (arqueo de fin de turno) | ❌ | ❌ ⚠️ | ✅ |
+| Entradas y salidas de efectivo | ❌ | ✅ | ✅ |
+| **Cerrar la caja** (arqueo de fin de turno) | ❌ | ✅ (`pos_permisos_cajero`) | ✅ |
+| Quitar/reducir productos, cancelar pedidos o hacer devoluciones sin escribir motivo | ❌ | ❌ (`pos_motivo_anulacion`) | ✅ |
 | Editar el plano de mesas | ❌ | ❌ | ✅ |
+| Crear o editar productos desde la caja | ❌ | ❌ | ✅ |
+| Modificar los pagos de un pedido ya pagado | ❌ | ❌ | ✅ |
 
-- ⚠️ El **cajero no puede cerrar** la caja: Odoo solo muestra "Cerrar caja" a gerentes o al empleado
-  vinculado al usuario que abrió la sesión. Cada local necesita al menos un **encargado con nivel
-  gerente** para el cierre diario.
+- En Odoo estándar el cajero no puede cerrar la caja; el módulo `pos_permisos_cajero` se lo permite
+  (verificado en la caja: el cajero ve "Cerrar caja registradora", el mesero no).
 - Un gerente vinculado a un usuario **Administrador de PdV** (p. ej. Soporte) puede además aprobar
   cierres con diferencia mayor a la permitida (si se activa "diferencia máxima" en la caja).
 - El botón **"Abrir caja registradora"** de la pantalla inicial solo identifica con PIN; abrir el
@@ -221,7 +223,16 @@ pierde personalizaciones.
 | Módulo | Qué hace |
 |---|---|
 | `restaurante_login` | Login simplificado: campo "Correo electrónico o usuario", sin registro libre, sin llave de acceso, sin "Gestionar bases de datos" ni "Con la tecnología de Odoo". Mantiene "Restablecer contraseña" |
-| `pos_comanda_navegador` | Tipo de impresora de pedidos **"Imprimir por el navegador"**: las comandas de cocina salen por el diálogo de impresión del dispositivo (cualquier impresora o PDF) en lugar de una Epson ePOS o caja IoT. Mantiene el flujo nativo (botón Enviar, solo lo nuevo, por categorías). Para pruebas o locales sin térmica |
+| `pos_comanda_navegador` | Tipo de impresora de pedidos **"Imprimir por el navegador"**: las comandas de cocina salen por el diálogo de impresión del dispositivo (cualquier impresora o PDF) en lugar de una Epson ePOS o caja IoT. Mantiene el flujo nativo (botón Enviar, solo lo nuevo, por categorías). Para pruebas o locales sin térmica. Hoy no está activo en ninguna caja |
+| `pos_mesa_nombre` | Nombre opcional para las mesas ("Barra 2", "VIP"): en la caja, **Mesas → ☰ → Editar mapa** → mesa → renombrar (un número cambia el número; un texto, el nombre). Se ve en el plano, la barra superior, Órdenes, el recibo y la comanda. Editar el plano requiere iniciar sesión con un usuario **Administrador de PdV** (p. ej. `soporte`), no con `clubhouse` |
+| `pos_motivo_anulacion` | Meseros (mínimo) y cajeros (básico) deben escribir un **motivo** para quitar o reducir un producto o cancelar un pedido; los cajeros, también para hacer una **devolución** de un pedido pagado. El motivo queda como nota del pedido (y en la comanda si hay impresora) y en **Punto de venta → Reportes → Anulaciones y devoluciones** (solo administradores de PdV; las devoluciones aparecen al quedar pagadas). Los encargados (avanzado) no escriben motivo |
+| `pos_permisos_cajero` | Los cajeros (**Permisos básicos**) también ven **Cerrar caja registradora**; en Odoo estándar solo el nivel avanzado. Los meseros siguen sin poder cerrar |
+| `pos_entrada_por_nombre` | Al abrir o desbloquear la caja sale **"¿Quién entra?"** con un botón por empleado; después se escribe el PIN de **esa** persona (el de otra no sirve). Sin botón de gafete. Dos empleados pueden tener el mismo PIN |
+| `pos_abonos` | **☰ → Abono o depósito de cliente** en la caja (cajeros y encargados): elegir cliente (muestra lo que debe o tiene a favor), monto y medio de pago; lo que pase de la deuda queda a favor y se gasta cobrando con **Cuenta de cliente**. **☰ → Saldo de cliente** muestra el saldo y los últimos movimientos. El dinero entra en el cierre de la caja y, al cerrarla, lo que hay a favor se aplica a las facturas o fiados pendientes del cliente. Registro en **Punto de venta → Reportes → Abonos y depósitos de clientes**; filtro *Abonos de clientes* en Órdenes |
+| `pos_datos_pago` | Campos opcionales **Número o cuenta** y **A nombre de** en los métodos de pago de banco: la pantalla de pago los muestra al elegir el método, para dictárselos al cliente. Los métodos *SINPE Móvil* y *Transferencia bancaria* se crean con `scripts/metodos-pago.py` |
+| `pos_caja_local` | Abre la caja de dinero conectada a una impresora USB sin IoT, con el programa `herramientas/caja-local` en la PC de la caja. Se activa por caja en Ajustes (**Caja de dinero conectada a la PC**). Abre al cobrar en efectivo o con vuelto, con el botón de la pantalla de pago y en entradas y salidas de efectivo |
+| `pos_lista_clientes` | Ventana *Elige un cliente* más limpia: filas compactas con la inicial, nombre y debajo teléfono, correo y dirección; la ventana toma el alto de la lista. Solo muestra clientes (no usuarios, empleados ni las empresas propias) |
+| `pos_sin_cocina` | En cajas **sin impresora de cocina** (hoy The Club House) no sale la pregunta "¿Quiere enviarla para preparación?" al tocar **Pago**. Las cajas con impresora la siguen viendo |
 
 ## Scripts
 
@@ -230,6 +241,7 @@ pierde personalizaciones.
 | `preparar-base-produccion.ps1` | Construye `odoo_pos` desde cero (empresas, productos, `soporte`) y la respalda |
 | `import-productos.py` | Importa/actualiza productos desde el Excel en la empresa activa |
 | `crear-compania.py` | Crea un restaurante como empresa independiente (Costa Rica, CRC, IVA) |
+| `metodos-pago.py` | Crea *SINPE Móvil* y *Transferencia bancaria* en las empresas con caja y los agrega a sus cajas. No duplica; repetirlo al crear la primera caja de una empresa |
 | `configure-db.py`, `setup-admin-produccion.py` | Pasos internos de `preparar-base-produccion.ps1` |
 | `create-db.ps1` | Crea una base vacía (es_419, Costa Rica) con `restaurante_login` |
 | `backup.ps1` / `backup.sh` | Respaldo: base + filestore en `backups/` (`.sh` con rotación, para cron) |
