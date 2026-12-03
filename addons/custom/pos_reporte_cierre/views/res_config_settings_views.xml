@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Punto de venta -> Configuración -> Ajustes: fondo de caja sugerido al cerrar -->
+    <record id="res_config_settings_fondo_caja" model="ir.ui.view">
+        <field name="name">res.config.settings: fondo de caja sugerido</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='set_maximum_difference']" position="after">
+                <setting id="fondo_caja_sugerido" string="Fondo de caja"
+                         help="Al cerrar, cuánto efectivo se sugiere dejar en la caja (se puede cambiar). Lo demás se registra como &quot;Retiro de ventas&quot; y la siguiente apertura sugiere el fondo que quedó.">
+                    <div class="content-group mt16">
+                        <label for="pos_fondo_caja_sugerido" string="Fondo sugerido" class="fw-normal me-1"/>
+                        <field name="pos_fondo_caja_sugerido"/>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

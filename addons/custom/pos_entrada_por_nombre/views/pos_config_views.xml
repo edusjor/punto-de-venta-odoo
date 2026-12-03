@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Panel de Punto de venta: con la caja cerrada el botón dice "Entrar" (la caja se
+         abre después, en "Control de apertura"). -->
+    <record id="view_pos_config_kanban_entrar" model="ir.ui.view">
+        <field name="name">pos.config.kanban.entrar</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_config_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='open_ui']/t[2]" position="replace">
+                <t t-else="">Entrar</t>
+            </xpath>
+        </field>
+    </record>
+</odoo>

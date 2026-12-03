@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Solo el administrador de inventario ve estos menús -->
+    <record id="stock.stock_picking_type_menu" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.set([ref('stock.group_stock_manager')])]"/>
+    </record>
+    <record id="stock.menu_stock_transfers" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.set([ref('stock.group_stock_manager')])]"/>
+    </record>
+    <record id="stock.menu_stock_scrap" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.set([ref('stock.group_stock_manager')])]"/>
+    </record>
+</odoo>

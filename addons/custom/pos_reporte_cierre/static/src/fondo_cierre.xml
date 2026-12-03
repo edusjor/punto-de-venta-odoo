@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Cierre de caja: fondo que se deja y retiro de ventas -->
+    <t t-name="pos_reporte_cierre.ClosePosPopup" t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+        <xpath expr="//Input[contains(@class, 'cash-input')]/../.." position="after">
+            <div t-if="pos.config.cash_control" class="mb-3 fondo-cierre">
+                <label class="form-label">Fondo que deja en caja</label>
+                <Input tModel="[state, 'fondo']" isValid.bind="env.utils.isValidFloat" class="'fondo-input w-100'"/>
+                <div class="d-flex align-items-center justify-content-between text-muted border-start ps-2 mt-2">
+                    <span>Retiro de ventas (lo que se saca)</span>
+                    <span class="retiro-ventas" t-esc="env.utils.formatCurrency(retiroVentas)"/>
+                </div>
+                <div t-if="fondoExcede and contadoEfectivo > 0" class="text-danger small mt-1">
+                    El fondo no puede ser mayor que el efectivo contado.
+                </div>
+                <div t-elif="!fondoValido" class="text-danger small mt-1">Indique el fondo que deja en caja.</div>
+            </div>
+        </xpath>
+    </t>
+</templates>

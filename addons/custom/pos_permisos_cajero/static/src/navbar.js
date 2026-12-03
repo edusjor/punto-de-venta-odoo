@@ -6,4 +6,10 @@ patch(Navbar.prototype, {
         // "cashier" = Permisos básicos en pos_hr
         return super.showCloseSession || this.pos.getCashier()?._role === "cashier";
     },
+    get showEditPlanButton() {
+        return (
+            super.showEditPlanButton ||
+            (this.pos.config.module_pos_restaurant && this.pos.getCashier()?._role === "cashier")
+        );
+    },
 });

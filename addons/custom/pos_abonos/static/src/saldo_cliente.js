@@ -18,7 +18,7 @@ export function textoSaldo(pos, saldo) {
 export class SaldoClientePopup extends Component {
     static template = "pos_abonos.SaldoClientePopup";
     static components = { Dialog };
-    static props = ["partner", "saldo", "movimientos", "close"];
+    static props = ["partner", "saldo", "deudas?", "movimientos", "close"];
 
     setup() {
         this.pos = usePos();
@@ -26,6 +26,14 @@ export class SaldoClientePopup extends Component {
 
     get textoSaldo() {
         return textoSaldo(this.pos, this.props.saldo);
+    }
+
+    get deudas() {
+        return this.props.deudas || [];
+    }
+
+    formato(monto) {
+        return this.env.utils.formatCurrency(monto);
     }
 
     formatoMonto(monto) {

@@ -15,6 +15,13 @@
                 <span class="label-total">Monto abonado</span>
                 <span t-out="formatCurrency(montoAbono)" class="pos-receipt-right-align font-monospace"/>
             </div>
+            <div t-if="order.es_abono and ticketsAbonados.length" class="pt-2">
+                <div>Aplicado a:</div>
+                <div t-foreach="ticketsAbonados" t-as="ticket" t-key="ticket_index" class="d-flex">
+                    <span class="text-truncate" t-esc="ticket.ref"/>
+                    <span class="ms-auto font-monospace" t-out="formatCurrency(ticket.monto)"/>
+                </div>
+            </div>
         </xpath>
 
         <!-- Abono: solo el medio por el que entró el dinero (sin la línea negativa) -->

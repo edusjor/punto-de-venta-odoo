@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_impresora_usb.Navbar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem[contains(@onSelected, 'closePos')]" position="before">
+            <DropdownItem t-if="pos.config.impresora_usb" onSelected="() => this.conectarImpresoraUsb()">
+                Conectar impresora USB
+            </DropdownItem>
+        </xpath>
+    </t>
+</templates>

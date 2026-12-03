@@ -1,10 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
     <t t-name="pos_recibo_limpio.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
-        <xpath expr="//div[hasclass('footer-powered-by')]" position="replace"/>
-        <!-- Calle, ciudad, provincia y código postal separados por comas, sin coma inicial -->
-        <xpath expr="//t[@t-if='company.street']/.." position="replace">
-            <div t-out="direccionEmpresa"/>
+        <!-- Sin desglose del IVA: subtotal igual al total e "Impuestos: No incluidos" -->
+        <xpath expr="//div[hasclass('pos-receipt-taxes')]" position="replace">
+            <div t-if="!order.es_abono" class="pos-receipt-taxes pt-3">
+                <div class="d-flex">
+                    <span>Subtotal</span>
+                    <span t-out="order.currencyDisplayPriceIncl" class="ms-auto font-monospace"/>
+                </div>
+                <div class="d-flex">
+                    <span>Impuestos</span>
+                    <span class="ms-auto">No incluidos</span>
+                </div>
+            </div>
+        </xpath>
+        <!-- Pie: nombre del local y su dirección; sin correo, teléfono ni web -->
+        <xpath expr="//div[hasclass('pos-config-name')]/../.." position="replace">
+            <div class="pos-receipt-empresa text-center pt-3">
+                <div t-out="order.config.name"/>
+                <div t-if="direccionLocal" style="font-size: 85%;" t-out="direccionLocal"/>
+            </div>
         </xpath>
     </t>
 </templates>

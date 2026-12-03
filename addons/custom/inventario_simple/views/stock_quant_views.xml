@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inventario físico: sin las columnas "Planeado" (fecha del próximo conteo) ni
+         "Usuario", así Enter pasa directo al "Contado" del siguiente producto. -->
+    <record id="view_stock_quant_tree_inventory_editable_simple" model="ir.ui.view">
+        <field name="name">stock.quant.inventory.list.editable.simple</field>
+        <field name="model">stock.quant</field>
+        <field name="inherit_id" ref="stock.view_stock_quant_tree_inventory_editable"/>
+        <field name="arch" type="xml">
+            <field name="inventory_date" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </field>
+            <field name="user_id" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </field>
+            <field name="inventory_quantity" position="after">
+                <field name="cantidad_llego" string="Llegó (+)"/>
+            </field>
+        </field>
+    </record>
+</odoo>

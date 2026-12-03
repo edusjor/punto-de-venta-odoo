@@ -6,6 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 import { LoginScreen } from "@point_of_sale/app/screens/login_screen/login_screen";
 import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 patch(LoginScreen.prototype, {
     setup() {
@@ -51,5 +52,25 @@ patch(LoginScreen.prototype, {
             delete props.orderUuid;
         }
         this.pos.navigate(selectedScreen.page, props);
+    },
+
+    /** Cierra la sesión de este aparato (no cierra la caja ni toca las ventas). */
+    cerrarSesion() {
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Cerrar sesión"),
+            body: _t(
+                "Se cerrará la sesión en este aparato. La caja y las ventas siguen igual. " +
+                    "Para volver a entrar se necesita el usuario y la contraseña."
+            ),
+            confirmLabel: _t("Cerrar sesión"),
+            cancelLabel: _t("Cancelar"),
+            confirm: async () => {
+                // Antes de salir se envían las ventas pendientes al servidor
+                if (await this.pos.pushOrdersWithClosingPopup()) {
+                    window.location = "/web/session/logout?redirect=/web/login";
+                }
+            },
+            cancel: () => {},
+        });
     },
 });

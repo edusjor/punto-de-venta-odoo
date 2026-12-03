@@ -16,6 +16,10 @@
                         <span class="fs-4 fw-bold text-truncate" t-out="employee.name"/>
                     </button>
                 </div>
+                <button class="o_entrada_salir btn btn-link text-muted align-self-center"
+                        t-on-click="() => this.cerrarSesion()">
+                    <i class="fa fa-sign-out me-1"/>Cerrar sesión
+                </button>
             </div>
         </xpath>
     </t>

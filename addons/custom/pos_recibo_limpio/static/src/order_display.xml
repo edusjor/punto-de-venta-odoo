@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Pedido en la caja: "Impuestos  No incluidos" en vez del monto del IVA -->
+    <t t-name="pos_recibo_limpio.OrderDisplay" t-inherit="point_of_sale.OrderDisplay" t-inherit-mode="extension">
+        <xpath expr="//div[@id='order-widget-taxes']" position="replace">
+            <span>No incluidos</span>
+        </xpath>
+    </t>
+</templates>

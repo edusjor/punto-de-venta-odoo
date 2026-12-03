@@ -10,7 +10,7 @@ Solo estilos (SCSS): no modifica el código ni las pantallas de Odoo.
 
 Se quita desinstalando el módulo; Odoo vuelve a su aspecto original.
 """,
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Hidden",
     "author": "Punto de venta restaurantes",
     "license": "LGPL-3",

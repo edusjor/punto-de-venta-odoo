@@ -1,0 +1,4 @@
+/* Odoo genera el recibo a 512 px; el papel de 80 mm admite 576 puntos. */
+body .pos-receipt-print {
+    width: 576px;
+}

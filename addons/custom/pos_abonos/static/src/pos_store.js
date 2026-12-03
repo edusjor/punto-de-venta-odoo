@@ -1,12 +1,11 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
-import { parseFloat } from "@web/views/fields/parsers";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { PartnerList } from "@point_of_sale/app/screens/partner_list/partner_list";
-import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
-import { SaldoClientePopup, textoSaldo } from "./saldo_cliente";
+import { SaldoClientePopup } from "./saldo_cliente";
+import { AbonoClientePopup } from "./abono_popup";
 
 patch(PosStore.prototype, {
     get metodoCuentaCliente() {
@@ -26,10 +25,10 @@ patch(PosStore.prototype, {
         if (!partner) {
             return;
         }
-        let saldo, movimientos;
+        let cuenta, movimientos;
         try {
-            [saldo, movimientos] = await Promise.all([
-                this.data.call("pos.order", "saldo_cliente_pos", [partner.id]),
+            [cuenta, movimientos] = await Promise.all([
+                this.data.call("pos.order", "cuenta_cliente_pos", [partner.id]),
                 this.data.call("pos.order", "movimientos_cliente_pos", [partner.id]),
             ]);
         } catch {
@@ -37,7 +36,12 @@ patch(PosStore.prototype, {
                 _t("Sin conexión: hace falta internet para ver el saldo del cliente.")
             );
         }
-        this.dialog.add(SaldoClientePopup, { partner, saldo, movimientos });
+        this.dialog.add(SaldoClientePopup, {
+            partner,
+            saldo: cuenta.saldo,
+            deudas: cuenta.deudas,
+            movimientos,
+        });
     },
 
     async registrarAbono() {
@@ -49,34 +53,30 @@ patch(PosStore.prototype, {
         if (!partner) {
             return;
         }
-        let saldo;
+        let cuenta, movimientos;
         try {
-            saldo = await this.data.call("pos.order", "saldo_cliente_pos", [partner.id]);
+            [cuenta, movimientos] = await Promise.all([
+                this.data.call("pos.order", "cuenta_cliente_pos", [partner.id]),
+                this.data.call("pos.order", "movimientos_cliente_pos", [partner.id]),
+            ]);
         } catch {
             return this.avisoAbono(
                 _t("Sin conexión: hace falta internet para ver el saldo del cliente.")
             );
         }
-        const texto = await makeAwaitable(this.dialog, NumberPopup, {
-            title: _t("Abono o depósito de %s", partner.name),
-            subtitle: _t("%s. ¿Cuánto entrega?", textoSaldo(this, saldo)),
-            confirmButtonLabel: _t("Continuar"),
+        const abono = await makeAwaitable(this.dialog, AbonoClientePopup, {
+            partner,
+            cuenta,
+            movimientos,
         });
-        if (!texto) {
+        if (!abono) {
             return;
         }
-        let monto = 0;
-        try {
-            monto = this.currency.round(parseFloat(texto));
-        } catch {
-            monto = 0;
-        }
-        if (!(monto > 0)) {
-            return this.avisoAbono(_t("Escriba un monto mayor que cero."));
-        }
+        const monto = abono.monto;
 
         const order = this.addNewOrder({ partner_id: partner });
         order.es_abono = true;
+        order.abono_seleccion = JSON.stringify(abono.seleccion);
         this.setOrder(order);
         const result = order.addPaymentline(metodo);
         if (!result.status) {

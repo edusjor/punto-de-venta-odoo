@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Ticket del reporte de cierre -->
+    <t t-name="pos_reporte_cierre.ReporteCierre">
+        <div class="pos-receipt reporte-cierre">
+            <div class="text-center">
+                <div class="fw-bolder fs-5" t-esc="props.datos.company_name"/>
+                <div class="fw-bolder pt-1">REPORTE DE CIERRE</div>
+                <div>Caja: <t t-esc="cierre.caja"/> · Cierre N.º <t t-esc="cierre.numero"/></div>
+                <div>Apertura: <t t-esc="cierre.apertura"/></div>
+                <div>Cierre: <t t-esc="cierre.cierre"/></div>
+                <div t-if="cierre.primer_ticket">Tickets <t t-esc="cierre.primer_ticket"/> a <t t-esc="cierre.ultimo_ticket"/></div>
+            </div>
+
+            <div class="rc-titulo">CONTROL DE EFECTIVO</div>
+            <div class="d-flex"><span>Efectivo de apertura</span><span class="ms-auto" t-esc="monto(cierre.efectivo_apertura)"/></div>
+            <div class="d-flex"><span>Ventas en efectivo</span><span class="ms-auto" t-esc="monto(efectivo?.total)"/></div>
+            <div class="d-flex"><span>Entradas</span><span class="ms-auto" t-esc="monto(cierre.entradas)"/></div>
+            <div class="d-flex"><span>Salidas</span><span class="ms-auto" t-esc="monto(-cierre.salidas)"/></div>
+            <div class="d-flex rc-linea"><span>Total calculado</span><span class="ms-auto" t-esc="monto(efectivo?.final_count)"/></div>
+            <div class="d-flex"><span>Total contado</span><span class="ms-auto" t-esc="monto(efectivo?.money_counted)"/></div>
+            <div class="d-flex fw-bolder"><span>Diferencia</span><span class="ms-auto" t-esc="monto(efectivo?.money_difference)"/></div>
+            <div class="d-flex rc-linea"><span>Retiro de ventas</span><span class="ms-auto" t-esc="monto(-cierre.retiro)"/></div>
+            <div class="d-flex fw-bolder"><span>Queda de fondo</span><span class="ms-auto" t-esc="monto(cierre.fondo_queda)"/></div>
+
+            <div class="rc-titulo">RESUMEN POR MÉTODO DE PAGO</div>
+            <t t-foreach="pagos" t-as="pago" t-key="pago_index">
+                <div class="fw-bolder pt-1" t-esc="pago.nombre"/>
+                <div class="d-flex ps-3"><span>Calculado</span><span class="ms-auto" t-esc="monto(pago.count ? pago.final_count : pago.total)"/></div>
+                <t t-if="pago.count">
+                    <div class="d-flex ps-3"><span>Contado</span><span class="ms-auto" t-esc="monto(pago.money_counted)"/></div>
+                    <div class="d-flex ps-3"><span>Diferencia</span><span class="ms-auto" t-esc="monto(pago.money_difference)"/></div>
+                </t>
+            </t>
+            <div class="d-flex rc-linea fw-bolder"><span>TOTAL VENDIDO</span><span class="ms-auto" t-esc="monto(props.datos.currency.total_paid)"/></div>
+            <div class="d-flex fw-bolder"><span>DIFERENCIA TOTAL</span><span class="ms-auto" t-esc="monto(totalDiferencia)"/></div>
+
+            <div class="rc-titulo">VENTAS POR FORMA DE PAGO</div>
+            <div t-foreach="cierre.ventas_metodo" t-as="m" t-key="m_index" class="d-flex"><span t-esc="m.nombre"/><span class="ms-auto" t-esc="monto(m.total)"/></div>
+            <div class="d-flex rc-linea"><span>Cobrado</span><span class="ms-auto" t-esc="monto(cierre.cobrado)"/></div>
+            <div class="d-flex"><span>Cuenta de cliente (fiado)</span><span class="ms-auto" t-esc="monto(cierre.fiado)"/></div>
+            <div class="d-flex rc-linea fw-bolder"><span>TOTAL VENDIDO</span><span class="ms-auto" t-esc="monto(cierre.total_vendido)"/></div>
+            <div class="d-flex pt-1"><span>Abonos de clientes recibidos</span><span class="ms-auto" t-esc="monto(cierre.abonos)"/></div>
+
+            <div class="rc-titulo">VENTAS POR CAJERO</div>
+            <div t-foreach="cierre.cajeros" t-as="cajero" t-key="cajero_index" class="d-flex">
+                <span t-esc="cajero.nombre"/>
+                <span class="ms-auto me-3"><t t-esc="cajero.ordenes"/> órdenes</span>
+                <span t-esc="monto(cajero.total)"/>
+            </div>
+
+            <div class="rc-titulo">VENTAS POR CATEGORÍA</div>
+            <div t-foreach="cierre.categorias" t-as="categoria" t-key="categoria_index" class="d-flex">
+                <span t-esc="categoria.nombre"/>
+                <span class="ms-auto me-3" t-esc="cantidad(categoria.unidades)"/>
+                <span t-esc="monto(categoria.total)"/>
+            </div>
+            <div class="d-flex rc-linea fw-bolder">
+                <span>TOTAL</span><span class="ms-auto me-3" t-esc="cantidad(unidades)"/>
+                <span t-esc="monto(totalCategorias)"/>
+            </div>
+
+            <div class="rc-titulo">DETALLE DE PRODUCTOS</div>
+            <t t-foreach="props.datos.products" t-as="categoria" t-key="categoria_index">
+                <div class="fw-bolder pt-1" t-esc="categoria.name"/>
+                <div t-foreach="categoria.products" t-as="linea" t-key="linea_index" class="d-flex">
+                    <span class="me-2" t-esc="cantidad(linea.quantity)"/>
+                    <span class="text-truncate" t-esc="linea.product_name"/>
+                    <span class="ms-auto ps-2" t-esc="monto(linea.total_paid)"/>
+                </div>
+            </t>
+            <t t-if="props.datos.refund_products.length">
+                <div class="rc-titulo">DEVOLUCIONES</div>
+                <t t-foreach="props.datos.refund_products" t-as="categoria" t-key="categoria_index">
+                    <div t-foreach="categoria.products" t-as="linea" t-key="linea_index" class="d-flex">
+                        <span class="me-2" t-esc="cantidad(linea.quantity)"/>
+                        <span class="text-truncate" t-esc="linea.product_name"/>
+                        <span class="ms-auto ps-2" t-esc="monto(linea.total_paid)"/>
+                    </div>
+                </t>
+            </t>
+
+            <div class="rc-titulo">RESUMEN DE VENTAS</div>
+            <div class="d-flex"><span>Órdenes</span><span class="ms-auto" t-esc="cierre.ordenes"/></div>
+            <div class="d-flex"><span>Descuentos (<t t-esc="props.datos.discount_number"/>)</span><span class="ms-auto" t-esc="monto(props.datos.discount_amount)"/></div>
+            <div class="d-flex rc-linea fw-bolder fs-5"><span>TOTAL VENDIDO</span><span class="ms-auto" t-esc="monto(props.datos.currency.total_paid)"/></div>
+
+            <div t-if="props.impreso" class="text-center small pt-3">Impreso: <t t-esc="props.impreso"/></div>
+        </div>
+    </t>
+
+    <!-- Ventana: lista de cierres y vista del reporte -->
+    <t t-name="pos_reporte_cierre.CierresPopup">
+        <Dialog title="'Reportes de cierre'" size="'lg'">
+            <div t-if="state.cargando" class="text-center p-4"><i class="fa fa-spinner fa-spin fa-2x"/></div>
+            <t t-elif="state.datos">
+                <div class="reporte-cierre-vista border rounded-3 mx-auto p-3 bg-white">
+                    <ReporteCierre datos="state.datos"/>
+                </div>
+            </t>
+            <t t-else="">
+                <p t-if="!state.lista.length" class="text-center text-muted">Todavía no hay cierres de caja.</p>
+                <div class="list-group">
+                    <button t-foreach="state.lista" t-as="cierre" t-key="cierre.id"
+                            class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 reporte-cierre-item"
+                            t-on-click="() => this.ver(cierre)">
+                        <i class="fa fa-file-text-o fa-lg text-muted"/>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">Cierre <t t-esc="cierre.nombre"/></div>
+                            <div class="small text-muted">Apertura <t t-esc="cierre.apertura"/> · Cierre <t t-esc="cierre.cierre"/></div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold" t-esc="monto(cierre.total)"/>
+                            <div class="small text-muted"><t t-esc="cierre.ordenes"/> órdenes</div>
+                        </div>
+                    </button>
+                </div>
+            </t>
+            <t t-set-slot="footer">
+                <t t-if="state.datos">
+                    <button class="btn btn-primary btn-lg" t-att-disabled="state.imprimiendo" t-on-click="imprimir">
+                        <i class="fa fa-print me-1"/> Imprimir
+                    </button>
+                    <button class="btn btn-secondary btn-lg" t-att-disabled="state.imprimiendo" t-on-click="descargar">
+                        <i class="fa fa-download me-1"/> Descargar
+                    </button>
+                    <button class="btn btn-secondary btn-lg" t-on-click="volver">Volver a la lista</button>
+                </t>
+                <button class="btn btn-secondary btn-lg" t-on-click="props.close">Cerrar</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <!-- Botón en la pantalla de inicio (junto a Backend) -->
+    <t t-name="pos_reporte_cierre.LoginScreen" t-inherit="point_of_sale.LoginScreen" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('select-logout')]" position="before">
+            <button class="btn btn-light btn-lg me-2 reporte-cierre-boton" t-on-click="() => this.abrirReportesCierre()">
+                <i class="fa fa-file-text-o me-1"/> Reportes de cierre
+            </button>
+        </xpath>
+    </t>
+
+    <!-- Menú ☰ de la caja -->
+    <t t-name="pos_reporte_cierre.Navbar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem[contains(@onSelected, 'closePos')]" position="before">
+            <DropdownItem onSelected="() => this.abrirReportesCierre()">
+                Reportes de cierre
+            </DropdownItem>
+        </xpath>
+    </t>
+</templates>

@@ -11,8 +11,11 @@ Hereda las plantillas de la caja (no modifica el código de Odoo):
 * Pedido sin mesa: "Asignar mesa" se llama "Mesa" y "Asignar cuenta", "Nombre".
 * "Mesa" abre una cuadrícula con las mesas registradas (nombre o número, libre
   u ocupada) para elegirla tocándola, en vez de escribir el número.
+* Teclado de pago sin +10 / +20 / +50 ni +/-: solo números, coma y borrar.
+* Pago: la casilla "Recibo/Factura" está escondida (de momento no se factura
+  desde la caja) y el botón Cliente ocupa todo el ancho.
 """,
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.2.0",
     "category": "Sales/Point of Sale",
     "author": "Punto de venta restaurantes",
     "license": "LGPL-3",

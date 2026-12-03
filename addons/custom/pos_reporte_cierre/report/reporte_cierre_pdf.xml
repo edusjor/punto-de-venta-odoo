@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Papel de ticket: 80 mm de ancho -->
+    <record id="paperformat_ticket_80" model="report.paperformat">
+        <field name="name">Ticket 80 mm</field>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">900</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">4</field>
+        <field name="margin_bottom">4</field>
+        <field name="margin_left">4</field>
+        <field name="margin_right">4</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_reporte_cierre_pdf" model="ir.actions.report">
+        <field name="name">Reporte de cierre</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_reporte_cierre.reporte_cierre_pdf</field>
+        <field name="report_file">pos_reporte_cierre.reporte_cierre_pdf</field>
+        <field name="print_report_name">'Cierre %s' % object.name.replace('/', '-')</field>
+        <field name="paperformat_id" ref="paperformat_ticket_80"/>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="reporte_cierre_pdf">
+        <t t-foreach="docs" t-as="doc">
+            <t t-set="o" t-value="doc"/>
+            <t t-call="web.basic_layout">
+                <t t-set="d" t-value="doc.datos_cierre_pos(doc.id)"/>
+                <t t-set="c" t-value="d['cierre']"/>
+                <t t-set="mon" t-value="doc.currency_id"/>
+                <div class="page" style="font-family: Arial, sans-serif; font-size: 11px; line-height: 1.35;">
+                    <style>
+                        .rc-t { margin-top: 8px; padding: 2px 0; border-top: 1px dashed #000; border-bottom: 1px dashed #000; font-weight: bold; text-align: center; }
+                        .rc-l { border-top: 1px dashed #000; margin-top: 2px; padding-top: 2px; }
+                        .page, .page div, .page td { font-size: 11px; }
+                        table.rc, table.rc tr, table.rc tbody { width: 100%; border-collapse: collapse; font-size: 11px; border: none !important; }
+                        table.rc td { padding: 0; vertical-align: top; border: none !important; }
+                        table.rc td.m { text-align: right; white-space: nowrap; }
+                    </style>
+                    <div style="text-align: center;">
+                        <div style="font-weight: bold; font-size: 14px;" t-esc="d['company_name']"/>
+                        <div style="font-weight: bold;">REPORTE DE CIERRE</div>
+                        <div>Caja: <t t-esc="c['caja']"/> · Cierre N.º <t t-esc="c['numero']"/></div>
+                        <div>Apertura: <t t-esc="c['apertura']"/></div>
+                        <div>Cierre: <t t-esc="c['cierre']"/></div>
+                        <div t-if="c['primer_ticket']">Tickets <t t-esc="c['primer_ticket']"/> a <t t-esc="c['ultimo_ticket']"/></div>
+                    </div>
+
+                    <t t-set="efectivo" t-value="[p for p in d['payments'] if p.get('cash')][:1]"/>
+                    <t t-set="ef" t-value="efectivo and efectivo[0] or {}"/>
+                    <div class="rc-t">CONTROL DE EFECTIVO</div>
+                    <table class="rc">
+                        <tr><td>Efectivo de apertura</td><td class="m" t-esc="mon.format(c['efectivo_apertura'])"/></tr>
+                        <tr><td>Ventas en efectivo</td><td class="m" t-esc="mon.format(ef.get('total', 0))"/></tr>
+                        <tr><td>Entradas</td><td class="m" t-esc="mon.format(c['entradas'])"/></tr>
+                        <tr><td>Salidas</td><td class="m" t-esc="mon.format(-c['salidas'])"/></tr>
+                        <tr><td class="rc-l">Total calculado</td><td class="m rc-l" t-esc="mon.format(ef.get('final_count', 0))"/></tr>
+                        <tr><td>Total contado</td><td class="m" t-esc="mon.format(ef.get('money_counted', 0))"/></tr>
+                        <tr style="font-weight: bold;"><td>Diferencia</td><td class="m" t-esc="mon.format(ef.get('money_difference', 0))"/></tr>
+                        <tr><td class="rc-l">Retiro de ventas</td><td class="m rc-l" t-esc="mon.format(-c['retiro'])"/></tr>
+                        <tr style="font-weight: bold;"><td>Queda de fondo</td><td class="m" t-esc="mon.format(c['fondo_queda'])"/></tr>
+                    </table>
+
+                    <div class="rc-t">RESUMEN POR MÉTODO DE PAGO</div>
+                    <t t-foreach="d['payments']" t-as="pago">
+                        <div style="font-weight: bold; padding-top: 3px;" t-esc="pago['name'].replace(' ' + doc.name, '')"/>
+                        <table class="rc" style="padding-left: 10px;">
+                            <tr><td style="padding-left: 10px;">Calculado</td><td class="m" t-esc="mon.format(pago.get('final_count') if pago.get('count') else pago['total'])"/></tr>
+                            <t t-if="pago.get('count')">
+                                <tr><td style="padding-left: 10px;">Contado</td><td class="m" t-esc="mon.format(pago.get('money_counted', 0))"/></tr>
+                                <tr><td style="padding-left: 10px;">Diferencia</td><td class="m" t-esc="mon.format(pago.get('money_difference', 0))"/></tr>
+                            </t>
+                        </table>
+                    </t>
+                    <table class="rc" style="font-weight: bold;">
+                        <tr><td class="rc-l">TOTAL VENDIDO</td><td class="m rc-l" t-esc="mon.format(d['currency']['total_paid'])"/></tr>
+                        <tr><td>DIFERENCIA TOTAL</td><td class="m" t-esc="mon.format(sum(p.get('money_difference', 0) for p in d['payments'] if p.get('count')))"/></tr>
+                    </table>
+
+                    <div class="rc-t">VENTAS POR FORMA DE PAGO</div>
+                    <table class="rc">
+                        <tr t-foreach="c['ventas_metodo']" t-as="m"><td t-esc="m['nombre']"/><td class="m" t-esc="mon.format(m['total'])"/></tr>
+                        <tr><td class="rc-l">Cobrado</td><td class="m rc-l" t-esc="mon.format(c['cobrado'])"/></tr>
+                        <tr><td>Cuenta de cliente (fiado)</td><td class="m" t-esc="mon.format(c['fiado'])"/></tr>
+                        <tr style="font-weight: bold;"><td class="rc-l">TOTAL VENDIDO</td><td class="m rc-l" t-esc="mon.format(c['total_vendido'])"/></tr>
+                        <tr><td style="padding-top: 3px;">Abonos de clientes recibidos</td><td class="m" style="padding-top: 3px;" t-esc="mon.format(c['abonos'])"/></tr>
+                    </table>
+
+                    <div class="rc-t">VENTAS POR CAJERO</div>
+                    <table class="rc">
+                        <tr t-foreach="c['cajeros']" t-as="cajero">
+                            <td t-esc="cajero['nombre']"/>
+                            <td class="m"><t t-esc="cajero['ordenes']"/> órdenes</td>
+                            <td class="m" t-esc="mon.format(cajero['total'])"/>
+                        </tr>
+                    </table>
+
+                    <div class="rc-t">VENTAS POR CATEGORÍA</div>
+                    <table class="rc">
+                        <tr t-foreach="c['categorias']" t-as="cat">
+                            <td t-esc="cat['nombre']"/>
+                            <td class="m" t-esc="'%g' % cat['unidades']"/>
+                            <td class="m" t-esc="mon.format(cat['total'])"/>
+                        </tr>
+                        <tr style="font-weight: bold;">
+                            <td class="rc-l">TOTAL</td>
+                            <td class="m rc-l" t-esc="'%g' % sum(x['unidades'] for x in c['categorias'])"/>
+                            <td class="m rc-l" t-esc="mon.format(sum(x['total'] for x in c['categorias']))"/>
+                        </tr>
+                    </table>
+
+                    <div class="rc-t">DETALLE DE PRODUCTOS</div>
+                    <t t-foreach="d['products']" t-as="cat">
+                        <div style="font-weight: bold; padding-top: 3px;" t-esc="cat['name']"/>
+                        <table class="rc">
+                            <tr t-foreach="cat['products']" t-as="linea">
+                                <td style="width: 18px;" t-esc="'%g' % linea['quantity']"/>
+                                <td t-esc="linea['product_name']"/>
+                                <td class="m" t-esc="mon.format(linea.get('total_paid', 0))"/>
+                            </tr>
+                        </table>
+                    </t>
+                    <t t-if="d['refund_products']">
+                        <div class="rc-t">DEVOLUCIONES</div>
+                        <t t-foreach="d['refund_products']" t-as="cat">
+                            <table class="rc">
+                                <tr t-foreach="cat['products']" t-as="linea">
+                                    <td style="width: 18px;" t-esc="'%g' % linea['quantity']"/>
+                                    <td t-esc="linea['product_name']"/>
+                                    <td class="m" t-esc="mon.format(linea.get('total_paid', 0))"/>
+                                </tr>
+                            </table>
+                        </t>
+                    </t>
+
+                    <div class="rc-t">RESUMEN DE VENTAS</div>
+                    <table class="rc">
+                        <tr><td>Órdenes</td><td class="m" t-esc="c['ordenes']"/></tr>
+                        <tr><td>Descuentos (<t t-esc="d['discount_number']"/>)</td><td class="m" t-esc="mon.format(d['discount_amount'])"/></tr>
+                        <tr style="font-weight: bold; font-size: 13px;"><td class="rc-l">TOTAL VENDIDO</td><td class="m rc-l" t-esc="mon.format(d['currency']['total_paid'])"/></tr>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

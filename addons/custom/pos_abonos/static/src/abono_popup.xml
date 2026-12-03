@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_abonos.AbonoClientePopup">
+        <Dialog title="props.partner.name" size="'xl'">
+            <div class="abono-cliente">
+                <div class="abono-saldo fs-1 fw-bold text-center mb-3" t-esc="textoSaldo"/>
+
+                <t t-if="deudas.length">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="fw-bold fs-5">Pendiente de pago</span>
+                        <button class="btn btn-outline-primary abono-pagar-todo" t-on-click="pagarTodo">
+                            Pagar todo
+                        </button>
+                    </div>
+                    <div class="abono-lista border rounded-3 mb-3">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="abono-col-check"/>
+                                    <th>Fecha</th>
+                                    <th>Ticket</th>
+                                    <th>Detalle</th>
+                                    <th class="text-end">Falta</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="deudas" t-as="deuda" t-key="deuda.clave"
+                                    class="abono-deuda"
+                                    t-att-class="{ 'abono-marcado': estaMarcado(deuda.clave) }"
+                                    t-on-click="() => this.alternar(deuda.clave)">
+                                    <td class="abono-col-check">
+                                        <input type="checkbox" class="form-check-input m-0"
+                                               t-att-checked="estaMarcado(deuda.clave)"/>
+                                    </td>
+                                    <td class="text-nowrap" t-esc="deuda.fecha"/>
+                                    <td class="fw-bold" t-esc="deuda.ref"/>
+                                    <td class="small text-muted" t-esc="deuda.detalle"/>
+                                    <td class="text-end text-nowrap">
+                                        <strong t-esc="formato(deuda.pendiente)"/>
+                                        <div t-if="deuda.pendiente &lt; deuda.total" class="small text-muted">
+                                            de <t t-esc="formato(deuda.total)"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+                <p t-else="" class="text-center text-muted">No tiene tickets pendientes de pago.</p>
+
+                <div class="abono-pago border rounded-3 p-3 mb-3">
+                    <label class="form-label fw-bold mb-1" for="abono_monto">¿Cuánto entrega?</label>
+                    <input id="abono_monto" class="form-control form-control-lg abono-monto"
+                           type="text" inputmode="decimal" t-att-placeholder="deudas.length ? 'Marque tickets o escriba un monto' : 'Escriba el monto (queda a favor)'"
+                           t-model="state.monto" t-on-keydown="(ev) => ev.key === 'Enter' and this.confirmar()"/>
+                    <div class="mt-2" t-if="montoNumero > 0">
+                        Después del abono: <strong t-esc="textoDespues"/>
+                    </div>
+                    <div class="text-danger mt-2" t-if="state.error" t-esc="state.error"/>
+                </div>
+
+                <t t-if="movimientos.length">
+                    <button class="btn btn-link px-0 abono-ver-movimientos" t-on-click="() => this.state.verMovimientos = !this.state.verMovimientos">
+                        <i t-attf-class="fa fa-caret-{{ state.verMovimientos ? 'down' : 'right' }} me-1"/>
+                        Últimos movimientos
+                    </button>
+                    <table t-if="state.verMovimientos" class="table table-sm align-middle mb-0 abono-movimientos">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Movimiento</th>
+                                <th>Medio / nota</th>
+                                <th class="text-end">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="movimientos" t-as="movimiento" t-key="movimiento.id">
+                                <td class="text-nowrap" t-esc="movimiento.fecha"/>
+                                <td t-esc="movimiento.tipo"/>
+                                <td t-esc="movimiento.medio"/>
+                                <td class="text-end text-nowrap" t-esc="formatoMovimiento(movimiento.monto)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg" t-on-click="confirmar">Continuar al cobro</button>
+                <button class="btn btn-secondary btn-lg" t-on-click="props.close">Cerrar</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

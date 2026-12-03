@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_impresora_usb" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.impresora.usb</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='customer_display']" position="before">
+                <setting id="impresora_usb" string="Impresora USB en la tablet"
+                         help="Imprime los recibos y abre la caja por USB directo desde Chrome, sin IoT.">
+                    <field name="pos_impresora_usb"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

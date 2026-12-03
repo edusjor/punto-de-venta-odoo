@@ -9,6 +9,14 @@ patch(OrderReceipt.prototype, {
         }
         return this.paymentLines.filter((line) => line.payment_method_id.type !== "pay_later");
     },
+    /** Abono: tickets que el cliente eligió pagar (ref y monto). */
+    get ticketsAbonados() {
+        try {
+            return JSON.parse(this.order.abono_seleccion || "[]");
+        } catch {
+            return [];
+        }
+    },
     get montoAbono() {
         return this.pagosRecibo.reduce((total, line) => total + line.getAmount(), 0);
     },

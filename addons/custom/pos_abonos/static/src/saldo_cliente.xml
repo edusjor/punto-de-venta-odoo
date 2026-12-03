@@ -3,6 +3,31 @@
     <t t-name="pos_abonos.SaldoClientePopup">
         <Dialog title="props.partner.name" size="'lg'">
             <div class="saldo-cliente-total fs-1 fw-bold text-center mb-3" t-esc="textoSaldo"/>
+            <t t-if="deudas.length">
+                <div class="fw-bold mb-1">Pendiente de pago</div>
+                <table class="table table-sm align-middle mb-4">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Ticket</th>
+                            <th>Detalle</th>
+                            <th class="text-end">Falta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="deudas" t-as="deuda" t-key="deuda.clave">
+                            <td class="text-nowrap" t-esc="deuda.fecha"/>
+                            <td t-esc="deuda.ref"/>
+                            <td class="small text-muted" t-esc="deuda.detalle"/>
+                            <td class="text-end text-nowrap">
+                                <strong t-esc="formato(deuda.pendiente)"/>
+                                <div t-if="deuda.pendiente &lt; deuda.total" class="small text-muted">de <t t-esc="formato(deuda.total)"/></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="fw-bold mb-1">Últimos movimientos</div>
+            </t>
             <table t-if="props.movimientos.length" class="table table-sm align-middle mb-0">
                 <thead>
                     <tr>

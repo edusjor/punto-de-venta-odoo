@@ -1,0 +1,5 @@
+// "Con la tecnología de Odoo": se oculta con CSS (y no quitando el nodo) para no
+// chocar con otros módulos que también lo quitan, como pos_impresora_usb.
+.pos-receipt .footer-powered-by {
+    display: none !important;
+}

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_template_inventario_simple,product.template inventario simple,product.model_product_template,stock.group_stock_user,1,1,1,0
+access_product_product_inventario_simple,product.product inventario simple,product.model_product_product,stock.group_stock_user,1,1,1,0

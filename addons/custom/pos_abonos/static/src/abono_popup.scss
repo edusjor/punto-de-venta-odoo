@@ -1,0 +1,28 @@
+.abono-cliente {
+    .abono-lista {
+        max-height: 45vh;
+        overflow-y: auto;
+    }
+    .abono-lista thead th {
+        position: sticky;
+        top: 0;
+        background: #ffffff;
+        z-index: 1;
+    }
+    .abono-col-check {
+        width: 2.5rem;
+        text-align: center;
+    }
+    .abono-deuda {
+        cursor: pointer;
+
+        input[type="checkbox"] {
+            pointer-events: none;
+            width: 1.4rem;
+            height: 1.4rem;
+        }
+        &.abono-marcado {
+            background-color: rgba(11, 120, 181, 0.08);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Punto de venta → Órdenes → Clientes: todos los clientes, también los que aún no
+         han comprado (sin el filtro "Facturas de cliente"), pero sin usuarios, empleados
+         ni las empresas mismas. Los nuevos se crean como Persona, no como Empresa. -->
+    <record id="account.res_partner_action_customer" model="ir.actions.act_window">
+        <field name="context">{'res_partner_search_mode': 'customer', 'default_is_company': False, 'default_customer_rank': 1}</field>
+        <field name="domain">[('user_ids', '=', False), ('es_personal', '=', False), ('ref_company_ids', '=', False)]</field>
+    </record>
+</odoo>

@@ -418,6 +418,61 @@ $-tinte: rgba($tch-azul, .08);
         }
     }
 
+    // ---------- Teclado compacto (caja y pago) ----------
+    // Casi siempre se usa el teclado físico: el de pantalla es más bajo para que
+    // quepan más líneas del pedido y todos los métodos de pago. Se achica con el
+    // alto de la pantalla, sin bajar de 34 px (sigue siendo cómodo al dedo).
+    .leftpane .numpad,
+    .payment-screen .numpad {
+        gap: 6px;
+        margin-top: 6px !important;
+
+        .numpad-button {
+            height: clamp(32px, 5.4vh, 46px);
+            min-height: 0;
+            padding: 0 !important;
+            line-height: 1 !important;
+            font-size: 1.15rem !important;
+        }
+    }
+    .leftpane .actionpad .button {
+        min-height: clamp(38px, 6.5vh, 52px);
+    }
+    .leftpane .control-buttons .btn {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    // Pantallas bajas (tablets, o el navegador con barras): todo más apretado
+    @media (max-height: 720px) {
+        .leftpane {
+            margin: 6px 0 6px 8px;
+
+            &::before {
+                padding-top: 7px;
+                padding-bottom: 7px;
+                font-size: .95rem;
+            }
+        }
+        .leftpane .orderline .qty {
+            min-width: 24px;
+            height: 24px;
+        }
+        .order-summary {
+            padding: 4px 10px !important;
+
+            > div:last-child {
+                padding: 4px 12px;
+            }
+        }
+        .pads {
+            padding: 0 8px !important;
+        }
+        .leftpane .numpad {
+            gap: 4px;
+        }
+    }
+
     // ---------- Pago ----------
     .payment-screen {
         .main-content {
@@ -426,7 +481,16 @@ $-tinte: rgba($tch-azul, .08);
         .left-content {
             padding: 12px !important;
         }
+        // Métodos de pago en dos columnas para que se vean todos
+        .left-content .paymentmethods {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px !important;
+        }
         .paymentmethod {
+            min-height: 0;
+            padding-top: 8px !important;
+            padding-bottom: 8px !important;
             background-color: #ffffff;
             border: 1.5px solid $tch-linea;
             border-radius: 14px;
@@ -437,6 +501,18 @@ $-tinte: rgba($tch-azul, .08);
                 border-color: $tch-azul;
                 background-color: rgba($tch-azul, .04);
             }
+        }
+        .left-content .payment-buttons .btn,
+        .left-content .payment-buttons .button {
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+            min-height: 0;
+        }
+        .left-content .validation-button,
+        .left-content .back-button {
+            min-height: clamp(42px, 7vh, 56px);
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
         }
         .paymentlines-container .total {
             color: $tch-tinta !important;

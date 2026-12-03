@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_saldo_anterior_form" model="ir.ui.view">
+        <field name="name">pos.saldo.anterior.form</field>
+        <field name="model">pos.saldo.anterior</field>
+        <field name="arch" type="xml">
+            <form string="Saldo anterior">
+                <group>
+                    <field name="partner_id"/>
+                    <field name="saldo_actual" readonly="1"/>
+                    <field name="tipo" widget="radio"/>
+                    <field name="monto"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="fecha"/>
+                    <field name="nota" placeholder="Por ejemplo: cuaderno de noviembre"/>
+                </group>
+                <footer>
+                    <button name="action_registrar" type="object" string="Registrar saldo" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pos_saldo_anterior" model="ir.actions.act_window">
+        <field name="name">Saldo anterior</field>
+        <field name="res_model">pos.saldo.anterior</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_partner_form_saldo_anterior" model="ir.ui.view">
+        <field name="name">res.partner.form.saldo.anterior</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_pos_saldo_anterior)d" type="action" class="oe_stat_button"
+                        icon="fa-book" invisible="not id" groups="point_of_sale.group_pos_user"
+                        context="{'default_partner_id': id}">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Saldo anterior</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
